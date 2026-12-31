@@ -1,20 +1,11 @@
-# Source-Code/
+# Volenta - Community Connect (Flutter Source)
 
-The Flutter application lives here. All `flutter` commands run from this folder.
+Flutter source code for **Volenta - Community Connect**. See the root [README.md](../README.md) for full documentation, features, Firebase setup, and architecture details.
 
-```powershell
-cd Source-Code
+## Quick Commands
+```bash
 flutter pub get
-flutter run -d chrome --web-port=8080
-flutter run            # Android device / emulator
-flutter build apk --release
+flutter analyze
+flutter test
+flutter run
 ```
-
-## Starting a new project here
-
-If this folder is empty, scaffold the app in place:
-
-```powershell
-flutter create . --project-name <your_app> --org com.example --platforms=android,web
-```
-
