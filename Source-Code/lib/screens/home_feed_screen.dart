@@ -5,6 +5,7 @@ import '../core/app_constants.dart';
 import '../models/user_role.dart';
 import '../providers/community_provider.dart';
 import '../routes/app_routes.dart';
+import '../widgets/app_states.dart';
 import '../widgets/category_chip_bar.dart';
 import '../widgets/post_card.dart';
 import '../widgets/responsive_body.dart';
@@ -85,27 +86,10 @@ class HomeFeedScreen extends StatelessWidget {
               child: AnimatedSwitcher(
                 duration: AppConstants.animDuration,
                 child: posts.isEmpty
-                    ? Center(
-                        key: const ValueKey<String>('empty-feed'),
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.search_off_rounded,
-                                size: 44,
-                                color: colorScheme.primary.withValues(alpha: 0.6),
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                'No community posts match your current filter.',
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodyMedium,
-                              ),
-                            ],
-                          ),
-                        ),
+                    ? const AppEmptyState(
+                        key: ValueKey<String>('empty-feed'),
+                        icon: Icons.search_off_rounded,
+                        message: 'No community posts match your current filter.',
                       )
                     : ListView.builder(
                         key: ValueKey<String>(

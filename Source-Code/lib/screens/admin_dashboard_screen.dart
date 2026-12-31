@@ -7,6 +7,7 @@ import '../models/user_role.dart';
 import '../providers/auth_provider.dart';
 import '../providers/community_provider.dart';
 import '../routes/app_routes.dart';
+import '../widgets/app_hero_banner.dart';
 import '../widgets/responsive_body.dart';
 import '../widgets/role_guard.dart';
 import '../widgets/stat_badge.dart';
@@ -72,32 +73,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         child: ListView(
           padding: const EdgeInsets.all(AppConstants.pagePadding),
           children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: <Color>[colorScheme.primary, colorScheme.secondary],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(AppConstants.cardRadius),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Platform Administration',
-                    style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Manage users, verify NGOs, moderate reports, and oversee community activities.',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.90),
-                    ),
-                  ),
-                ],
-              ),
+            const AppHeroBanner(
+              title: 'Platform Administration',
+              subtitle:
+                  'Manage users, verify NGOs, moderate reports, and oversee community activities.',
             ),
             const SizedBox(height: 16),
             Row(

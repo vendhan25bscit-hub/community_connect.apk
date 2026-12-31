@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/app_constants.dart';
 import '../models/community_notification.dart';
 import '../providers/community_provider.dart';
+import '../widgets/app_states.dart';
 import '../widgets/responsive_body.dart';
 import 'opportunity_detail_screen.dart';
 
@@ -80,11 +81,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             ),
             Expanded(
               child: items.isEmpty
-                  ? Center(
-                      child: Text(
-                        'No notifications in this category.',
-                        style: theme.textTheme.bodyMedium,
-                      ),
+                  ? const AppEmptyState(
+                      icon: Icons.notifications_none_rounded,
+                      message: 'No notifications in this category.',
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.all(AppConstants.pagePadding),

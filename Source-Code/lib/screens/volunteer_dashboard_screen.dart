@@ -7,6 +7,7 @@ import '../models/user_role.dart';
 import '../providers/auth_provider.dart';
 import '../providers/community_provider.dart';
 import '../routes/app_routes.dart';
+import '../widgets/app_hero_banner.dart';
 import '../widgets/category_icon.dart';
 import '../widgets/event_card.dart';
 import '../widgets/responsive_body.dart';
@@ -88,47 +89,11 @@ class VolunteerDashboardScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(AppConstants.pagePadding),
           children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: <Color>[colorScheme.primary, colorScheme.secondary],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(AppConstants.cardRadius),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Colors.white24,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      '${member.neighborhood} • Volunteer',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Welcome back, $displayName!',
-                    style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Ready to make an impact today? Explore opportunities tailored to your interests.',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.90),
-                    ),
-                  ),
-                ],
-              ),
+            AppHeroBanner(
+              badgeText: '${member.neighborhood} • Volunteer',
+              title: 'Welcome back, $displayName!',
+              subtitle:
+                  'Ready to make an impact today? Explore opportunities tailored to your interests.',
             ),
             const SizedBox(height: 20),
             Text('Quick Actions', style: theme.textTheme.titleMedium),

@@ -9,6 +9,7 @@ import '../models/volunteer_application.dart';
 import '../providers/auth_provider.dart';
 import '../providers/community_provider.dart';
 import '../routes/app_routes.dart';
+import '../widgets/app_hero_banner.dart';
 import '../widgets/category_icon.dart';
 import '../widgets/responsive_body.dart';
 import '../widgets/role_guard.dart';
@@ -83,44 +84,21 @@ class NgoDashboardScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(AppConstants.pagePadding),
           children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: <Color>[colorScheme.primary, colorScheme.secondary],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+            AppHeroBanner(
+              title: 'NGO Management Hub',
+              subtitle:
+                  'Create, edit, and manage volunteer opportunities and review applicant statuses.',
+              action: RoleGuard(
+                permission: AppPermission.manageEvents,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: colorScheme.primary,
+                  ),
+                  onPressed: () => _openOpportunityForm(context),
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('Create Opportunity'),
                 ),
-                borderRadius: BorderRadius.circular(AppConstants.cardRadius),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'NGO Management Hub',
-                    style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Create, edit, and manage volunteer opportunities and review applicant statuses.',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.90),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  RoleGuard(
-                    permission: AppPermission.manageEvents,
-                    child: FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: colorScheme.primary,
-                      ),
-                      onPressed: () => _openOpportunityForm(context),
-                      icon: const Icon(Icons.add_rounded),
-                      label: const Text('Create Opportunity'),
-                    ),
-                  ),
-                ],
               ),
             ),
             const SizedBox(height: 16),

@@ -5,6 +5,7 @@ import '../core/app_constants.dart';
 import '../models/user_role.dart';
 import '../providers/community_provider.dart';
 import '../routes/app_routes.dart';
+import '../widgets/app_states.dart';
 import '../widgets/category_chip_bar.dart';
 import '../widgets/opportunity_card.dart';
 import '../widgets/responsive_body.dart';
@@ -146,29 +147,15 @@ class _ExploreOpportunitiesScreenState extends State<ExploreOpportunitiesScreen>
               child: AnimatedSwitcher(
                 duration: AppConstants.animDuration,
                 child: opportunities.isEmpty
-                    ? Center(
+                    ? AppEmptyState(
                         key: const ValueKey<String>('empty-opportunities'),
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                'No volunteer opportunities match your filters.',
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodyMedium,
-                              ),
-                              const SizedBox(height: 12),
-                              OutlinedButton(
-                                onPressed: () {
-                                  _searchController.clear();
-                                  provider.clearOpportunityFilters();
-                                },
-                                child: const Text('Clear Filters'),
-                              ),
-                            ],
-                          ),
-                        ),
+                        icon: Icons.search_off_rounded,
+                        message: 'No volunteer opportunities match your filters.',
+                        actionLabel: 'Clear Filters',
+                        onAction: () {
+                          _searchController.clear();
+                          provider.clearOpportunityFilters();
+                        },
                       )
                     : ListView.builder(
                         key: ValueKey<String>(

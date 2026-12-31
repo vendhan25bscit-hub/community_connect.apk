@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../core/app_constants.dart';
 import '../models/volunteer_application.dart';
 import '../providers/community_provider.dart';
+import '../widgets/app_hero_banner.dart';
 import '../widgets/event_card.dart';
 import '../widgets/responsive_body.dart';
 
@@ -47,42 +47,13 @@ class MyActivitiesScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.symmetric(vertical: 12),
           children: [
-            Container(
-              margin: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: <Color>[colorScheme.primary, colorScheme.secondary],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(AppConstants.cardRadius),
-              ),
-              child: Row(
-                children: [
-                  const CircleAvatar(
-                    radius: 22,
-                    backgroundColor: Colors.white24,
-                    child: Icon(Icons.check_circle_rounded, color: Colors.white),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${joined.length} Active Commitment(s)',
-                          style: theme.textTheme.titleMedium?.copyWith(color: Colors.white),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Manage your joined events or sign up for upcoming drives below.',
-                          style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+              child: AppHeroBanner(
+                icon: Icons.check_circle_rounded,
+                title: '${joined.length} Active Commitment(s)',
+                subtitle:
+                    'Manage your joined events or sign up for upcoming drives below.',
               ),
             ),
             if (applications.isNotEmpty) ...[
