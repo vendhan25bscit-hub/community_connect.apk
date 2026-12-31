@@ -168,6 +168,21 @@ class CommunityProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Opportunity? opportunityById(String id) {
+    for (final opp in _opportunities) {
+      if (opp.id == id) return opp;
+    }
+    return null;
+  }
+
+  void applyToOpportunity(String id) {
+    final index = _opportunities.indexWhere((opp) => opp.id == id);
+    if (index == -1 || _opportunities[index].isApplied) return;
+    _opportunities[index] = _opportunities[index].copyWith(isApplied: true);
+    _member = _member.copyWith(eventsAttended: _member.eventsAttended + 1);
+    notifyListeners();
+  }
+
   List<CommunityNotification> get notifications =>
       List<CommunityNotification>.unmodifiable(_notifications);
 

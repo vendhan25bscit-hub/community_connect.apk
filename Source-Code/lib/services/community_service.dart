@@ -135,6 +135,9 @@ class CommunityService {
             'Help clear shoreline litter and sort recyclables with gloves and eco-sacks provided.',
         category: 'Cleanups',
         organization: 'Greenview Eco Circle',
+        organizationAbout:
+            'Resident-led environmental group restoring local parks, lakes, and green trails.',
+        organizationContact: 'hello@greenvieweco.org',
         requiredSkills: <String>['Teamwork', 'First Aid'],
       ),
       Opportunity(
@@ -148,6 +151,9 @@ class CommunityService {
             'Mentor middle-school students in reading comprehension and foundational math.',
         category: 'Education',
         organization: 'Cedar Youth Hub',
+        organizationAbout:
+            'Community learning center offering free tutoring and library programs for students.',
+        organizationContact: 'mentors@cedaryouth.org',
         requiredSkills: <String>['Tutoring', 'Communication'],
       ),
       Opportunity(
@@ -161,6 +167,9 @@ class CommunityService {
             'Pack and deliver fresh produce boxes to senior residents across Block C.',
         category: 'Food Drive',
         organization: 'Volenta Mutual Aid',
+        organizationAbout:
+            'Neighborhood mutual-aid network coordinating weekly groceries for families and seniors.',
+        organizationContact: 'aid@volenta.org',
         requiredSkills: <String>['Logistics', 'Teamwork'],
       ),
       Opportunity(
@@ -174,6 +183,9 @@ class CommunityService {
             'Assist nurses with check-in, hydration desks, and accessibility support for seniors.',
         category: 'Health',
         organization: 'Civic Health Network',
+        organizationAbout:
+            'Local healthcare volunteers hosting free preventive wellness and screening camps.',
+        organizationContact: 'care@civichealth.org',
         requiredSkills: <String>['First Aid', 'Communication'],
       ),
     ];

@@ -10,8 +10,11 @@ class Opportunity {
     required this.description,
     required this.category,
     required this.organization,
+    required this.organizationAbout,
+    required this.organizationContact,
     required this.requiredSkills,
     this.isSaved = false,
+    this.isApplied = false,
   });
 
   final String id;
@@ -23,10 +26,16 @@ class Opportunity {
   final String description;
   final String category;
   final String organization;
+  final String organizationAbout;
+  final String organizationContact;
   final List<String> requiredSkills;
   final bool isSaved;
+  final bool isApplied;
 
-  Opportunity copyWith({bool? isSaved}) {
+  Opportunity copyWith({
+    bool? isSaved,
+    bool? isApplied,
+  }) {
     return Opportunity(
       id: id,
       title: title,
@@ -37,8 +46,11 @@ class Opportunity {
       description: description,
       category: category,
       organization: organization,
+      organizationAbout: organizationAbout,
+      organizationContact: organizationContact,
       requiredSkills: requiredSkills,
       isSaved: isSaved ?? this.isSaved,
+      isApplied: isApplied ?? this.isApplied,
     );
   }
 }
