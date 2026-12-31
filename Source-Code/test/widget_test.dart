@@ -10,8 +10,10 @@ import 'package:volenta_community_connect/models/opportunity.dart';
 import 'package:volenta_community_connect/models/user_role.dart';
 import 'package:volenta_community_connect/models/volunteer_application.dart';
 import 'package:volenta_community_connect/providers/community_provider.dart';
+import 'package:volenta_community_connect/routes/app_routes.dart';
 import 'package:volenta_community_connect/services/firestore_service.dart';
 import 'package:volenta_community_connect/services/matching_service.dart';
+import 'package:volenta_community_connect/utils/validators.dart';
 import 'package:volenta_community_connect/screens/chat_screen.dart';
 import 'package:volenta_community_connect/screens/edit_profile_screen.dart';
 import 'package:volenta_community_connect/screens/events_screen.dart';
@@ -593,6 +595,8 @@ void main() {
     expect(find.text('After-School Reading Mentors'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.text('Environmental'), -200);
+    await tester.drag(find.byType(ListView), const Offset(0, 120));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Environmental'));
     await tester.pumpAndSettle();
     expect(find.text('Environmental Programs'), findsOneWidget);
@@ -713,6 +717,18 @@ void main() {
       'messages:send',
       'opportunities:delete',
     ]));
+  });
+
+  test('Validators and AppRoutes handle edge cases and unknown routes safely', () {
+    expect(Validators.email('bad-email'), isNotNull);
+    expect(Validators.email('user@volenta.org'), isNull);
+    expect(Validators.password('123'), isNotNull);
+    expect(Validators.password('123456'), isNull);
+    expect(Validators.confirmPassword('abc', 'def'), isNotNull);
+    expect(Validators.confirmPassword('secret123', 'secret123'), isNull);
+
+    final fallback = AppRoutes.onGenerateRoute(const RouteSettings(name: '/unknown'));
+    expect(fallback, isNotNull);
   });
 }
 
