@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app.dart';
 import '../models/user_role.dart';
+import '../screens/chat_screen.dart';
 import '../screens/create_post_screen.dart';
 import '../screens/edit_profile_screen.dart';
 import '../screens/events_screen.dart';
@@ -23,6 +24,7 @@ abstract final class AppRoutes {
   static const String createPost = '/create-post';
   static const String editProfile = '/edit-profile';
   static const String events = '/events';
+  static const String chat = '/chat';
 
   static const String volunteerDashboard = '/dashboard/volunteer';
   static const String studentDashboard = '/dashboard/student';
@@ -69,6 +71,11 @@ abstract final class AppRoutes {
       case events:
         return MaterialPageRoute<void>(
           builder: (_) => const EventsScreen(),
+          settings: settings,
+        );
+      case chat:
+        return MaterialPageRoute<void>(
+          builder: (_) => const ChatThreadsScreen(),
           settings: settings,
         );
       case volunteerDashboard:

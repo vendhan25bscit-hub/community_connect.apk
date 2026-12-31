@@ -7,6 +7,7 @@ import 'package:volenta_community_connect/models/community_member.dart';
 import 'package:volenta_community_connect/models/opportunity.dart';
 import 'package:volenta_community_connect/models/user_role.dart';
 import 'package:volenta_community_connect/services/matching_service.dart';
+import 'package:volenta_community_connect/screens/chat_screen.dart';
 import 'package:volenta_community_connect/screens/edit_profile_screen.dart';
 import 'package:volenta_community_connect/screens/events_screen.dart';
 import 'package:volenta_community_connect/screens/explore_opportunities_screen.dart';
@@ -594,5 +595,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Environmental Programs'), findsOneWidget);
     expect(find.text('Local Volunteering Events'), findsNothing);
+  });
+
+  testWidgets('Chat system displays message history, timestamps, and sends new message',
+      (tester) async {
+    await tester.pumpWidget(
+      VolentaApp(
+        authService: _FakeAuthService(),
+        home: const ChatThreadsScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Messages'), findsOneWidget);
+    expect(find.text('Meera Nair'), findsOneWidget);
+
+    await tester.tap(find.text('Meera Nair'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Greenview Eco Circle • Authorized NGO'), findsOneWidget);
+    expect(find.text('09:30 AM'), findsOneWidget);
+    expect(
+      find.text('Gloves and sacks will be at the East Gate dock by 7:15 AM.'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(find.byType(TextField), 'See you at 7:15 AM!');
+    await tester.tap(find.byIcon(Icons.send_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.text('See you at 7:15 AM!'), findsOneWidget);
   });
 }

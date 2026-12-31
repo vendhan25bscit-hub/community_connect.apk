@@ -161,6 +161,11 @@ class VolunteerDashboardScreen extends StatelessWidget {
                   onTap: () => Navigator.pushNamed(context, AppRoutes.events),
                 ),
                 _QuickActionTile(
+                  icon: Icons.forum_rounded,
+                  label: 'Messages',
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.chat),
+                ),
+                _QuickActionTile(
                   icon: Icons.person_rounded,
                   label: 'Edit Profile',
                   onTap: () => Navigator.pushNamed(context, AppRoutes.editProfile),

@@ -53,6 +53,11 @@ class NgoDashboardScreen extends StatelessWidget {
         ),
         actions: [
           IconButton(
+            tooltip: 'Messages',
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.chat),
+            icon: Icon(Icons.forum_rounded, color: colorScheme.primary),
+          ),
+          IconButton(
             tooltip: 'Explore Opportunities',
             onPressed: () => Navigator.pushReplacement(
               context,
