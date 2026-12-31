@@ -4,7 +4,8 @@ import '../core/app_constants.dart';
 import '../routes/app_routes.dart';
 import '../widgets/responsive_body.dart';
 
-/// Three-step onboarding carousel introducing Volenta's core features.
+/// Three-screen onboarding flow covering Volunteer Opportunities,
+/// Community Connections, and Helping People.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -18,22 +19,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   static const List<_OnboardingSlide> _slides = <_OnboardingSlide>[
     _OnboardingSlide(
-      icon: Icons.groups_rounded,
-      title: 'Connect With Your Neighborhood',
-      description:
-          'Discover local mutual-aid updates, share resources, and stay close to what matters nearby.',
-    ),
-    _OnboardingSlide(
+      stepLabel: '01',
       icon: Icons.volunteer_activism_rounded,
-      title: 'Join Local Volunteer Drives',
+      title: 'Volunteer Opportunities',
       description:
-          'Browse cleanups, food drives, and study mentoring events and RSVP in a single tap.',
+          'Discover local cleanups, food drives, and mentoring events where your time creates lasting impact.',
     ),
     _OnboardingSlide(
-      icon: Icons.verified_rounded,
-      title: 'Track Your Community Impact',
+      stepLabel: '02',
+      icon: Icons.groups_rounded,
+      title: 'Community Connections',
       description:
-          'See your volunteer hours, joined events, and neighborhood contributions grow over time.',
+          'Meet neighbors, organizers, and local groups collaborating to build a stronger district together.',
+    ),
+    _OnboardingSlide(
+      stepLabel: '03',
+      icon: Icons.handshake_rounded,
+      title: 'Helping People',
+      description:
+          'Offer a helping hand, share everyday resources, and respond quickly to mutual-aid needs nearby.',
     ),
   ];
 
@@ -44,7 +48,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _finishOnboarding() {
-    Navigator.pushReplacementNamed(context, AppRoutes.shell);
+    Navigator.pushReplacementNamed(context, AppRoutes.login);
   }
 
   void _nextPage() {
@@ -69,14 +73,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         child: ResponsiveBody(
           child: Column(
             children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                  child: TextButton(
-                    onPressed: _finishOnboarding,
-                    child: const Text('Skip'),
-                  ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 10, 16, 0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.hub_rounded, color: colorScheme.primary, size: 22),
+                        const SizedBox(width: 8),
+                        Text(
+                          AppConstants.appName,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: colorScheme.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                    TextButton(
+                      onPressed: _finishOnboarding,
+                      child: const Text('Skip'),
+                    ),
+                  ],
                 ),
               ),
               Expanded(
@@ -92,25 +110,48 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Container(
-                            width: 120,
-                            height: 120,
+                            width: 132,
+                            height: 132,
                             decoration: BoxDecoration(
-                              color: colorScheme.primary.withValues(alpha: 0.10),
+                              gradient: LinearGradient(
+                                colors: <Color>[
+                                  colorScheme.primary.withValues(alpha: 0.14),
+                                  colorScheme.secondary.withValues(alpha: 0.10),
+                                ],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
                               slide.icon,
-                              size: 56,
+                              size: 60,
                               color: colorScheme.primary,
                             ),
                           ),
-                          const SizedBox(height: 32),
+                          const SizedBox(height: 24),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: colorScheme.primary.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              'STEP ${slide.stepLabel} OF 03',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: colorScheme.primary,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.8,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
                           Text(
                             slide.title,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.headlineSmall,
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 12),
                           Text(
                             slide.description,
                             textAlign: TextAlign.center,
@@ -164,11 +205,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
 class _OnboardingSlide {
   const _OnboardingSlide({
+    required this.stepLabel,
     required this.icon,
     required this.title,
     required this.description,
   });
 
+  final String stepLabel;
   final IconData icon;
   final String title;
   final String description;
