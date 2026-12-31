@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:volenta_community_connect/app.dart';
 import 'package:volenta_community_connect/models/user_role.dart';
 import 'package:volenta_community_connect/screens/edit_profile_screen.dart';
+import 'package:volenta_community_connect/screens/explore_opportunities_screen.dart';
 import 'package:volenta_community_connect/screens/login_screen.dart';
 import 'package:volenta_community_connect/screens/profile_screen.dart';
 import 'package:volenta_community_connect/screens/register_screen.dart';
@@ -329,5 +330,44 @@ void main() {
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('My Profile'), findsOneWidget);
+  });
+
+  testWidgets('Explore filters opportunities by search, category, date, and required skill',
+      (tester) async {
+    await tester.pumpWidget(
+      VolentaApp(
+        authService: _FakeAuthService(),
+        home: const ExploreOpportunitiesScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Education'));
+    await tester.pumpAndSettle();
+    expect(find.text('After-School STEM & Reading'), findsOneWidget);
+    expect(find.text('Weekend Lakefront Cleanup'), findsNothing);
+
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('All Dates'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next Week').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Senior Wellness & BP Camp'), findsOneWidget);
+    expect(find.text('Weekend Lakefront Cleanup'), findsNothing);
+
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('All Skills'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Logistics').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Community Pantry Produce Drive'), findsOneWidget);
+
+    await tester.enterText(find.byType(SearchBar), 'NonExistentQuery');
+    await tester.pumpAndSettle();
+    expect(find.text('Clear Filters'), findsOneWidget);
   });
 }
