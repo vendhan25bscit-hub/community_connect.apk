@@ -34,6 +34,8 @@ class VolunteerApplication {
     required this.location,
     required this.status,
     required this.appliedAtLabel,
+    this.applicantName = 'Aarav Sharma',
+    this.applicantEmail = 'aarav.sharma@volenta.org',
   });
 
   final String id;
@@ -44,6 +46,8 @@ class VolunteerApplication {
   final String location;
   final ApplicationStatus status;
   final String appliedAtLabel;
+  final String applicantName;
+  final String applicantEmail;
 
   VolunteerApplication copyWith({ApplicationStatus? status}) {
     return VolunteerApplication(
@@ -55,6 +59,8 @@ class VolunteerApplication {
       location: location,
       status: status ?? this.status,
       appliedAtLabel: appliedAtLabel,
+      applicantName: applicantName,
+      applicantEmail: applicantEmail,
     );
   }
 }

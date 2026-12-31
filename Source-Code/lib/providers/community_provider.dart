@@ -53,6 +53,18 @@ class CommunityProvider extends ChangeNotifier {
   List<Opportunity> _opportunities = <Opportunity>[];
   final List<VolunteerApplication> _applications = <VolunteerApplication>[
     const VolunteerApplication(
+      id: 'app-seed-2',
+      opportunityId: 'opp-2',
+      opportunityTitle: 'After-School STEM & Reading',
+      organization: 'Cedar Youth Hub',
+      date: 'Sun, Jan 4 • 4:00 PM',
+      location: 'Cedar Street Library',
+      status: ApplicationStatus.pending,
+      appliedAtLabel: '1h ago',
+      applicantName: 'Meera Nair',
+      applicantEmail: 'meera.nair@volenta.org',
+    ),
+    const VolunteerApplication(
       id: 'app-seed-1',
       opportunityId: 'past-1',
       opportunityTitle: 'Autumn Tree Planting Drive',
@@ -61,6 +73,8 @@ class CommunityProvider extends ChangeNotifier {
       location: 'North Ridge Park',
       status: ApplicationStatus.completed,
       appliedAtLabel: '2w ago',
+      applicantName: 'Aarav Sharma',
+      applicantEmail: 'aarav.sharma@volenta.org',
     ),
   ];
   final List<CommunityNotification> _notifications = <CommunityNotification>[
@@ -133,6 +147,9 @@ class CommunityProvider extends ChangeNotifier {
   }
 
   List<CommunityEvent> get events => List<CommunityEvent>.unmodifiable(_events);
+
+  List<Opportunity> get allOpportunities =>
+      List<Opportunity>.unmodifiable(_opportunities);
 
   List<VolunteerApplication> get applications =>
       List<VolunteerApplication>.unmodifiable(_applications);
@@ -252,6 +269,83 @@ class CommunityProvider extends ChangeNotifier {
     }
     notifyListeners();
     return true;
+  }
+
+  void createOpportunity({
+    required String title,
+    required String location,
+    required String date,
+    required String dateBucket,
+    required String description,
+    required String category,
+    required String organization,
+    required List<String> requiredSkills,
+  }) {
+    final newOpp = Opportunity(
+      id: 'opp-${DateTime.now().millisecondsSinceEpoch}',
+      title: title.trim(),
+      imageLabel: '$category Drive',
+      location: location.trim(),
+      date: date.trim(),
+      dateBucket: dateBucket,
+      description: description.trim(),
+      category: category,
+      organization: organization.trim(),
+      organizationAbout:
+          'Verified Volenta partner organizing local $category initiatives.',
+      organizationContact: 'contact@volenta.org',
+      requiredSkills:
+          requiredSkills.isEmpty ? const <String>['Teamwork'] : requiredSkills,
+    );
+    _opportunities.insert(0, newOpp);
+    notifyListeners();
+  }
+
+  void updateOpportunity({
+    required String id,
+    required String title,
+    required String location,
+    required String date,
+    required String dateBucket,
+    required String description,
+    required String category,
+    required String organization,
+    required List<String> requiredSkills,
+  }) {
+    final index = _opportunities.indexWhere((opp) => opp.id == id);
+    if (index == -1) return;
+    final current = _opportunities[index];
+    _opportunities[index] = Opportunity(
+      id: current.id,
+      title: title.trim(),
+      imageLabel: current.imageLabel,
+      location: location.trim(),
+      date: date.trim(),
+      dateBucket: dateBucket,
+      description: description.trim(),
+      category: category,
+      organization: organization.trim(),
+      organizationAbout: current.organizationAbout,
+      organizationContact: current.organizationContact,
+      requiredSkills:
+          requiredSkills.isEmpty ? const <String>['Teamwork'] : requiredSkills,
+      isSaved: current.isSaved,
+      isApplied: current.isApplied,
+    );
+    notifyListeners();
+  }
+
+  void deleteOpportunity(String id) {
+    _opportunities.removeWhere((opp) => opp.id == id);
+    _applications.removeWhere((app) => app.opportunityId == id);
+    notifyListeners();
+  }
+
+  void updateApplicationStatus(String applicationId, ApplicationStatus status) {
+    final index = _applications.indexWhere((app) => app.id == applicationId);
+    if (index == -1) return;
+    _applications[index] = _applications[index].copyWith(status: status);
+    notifyListeners();
   }
 
   List<CommunityNotification> get notifications =>
