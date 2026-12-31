@@ -7,11 +7,18 @@ import 'routes/app_routes.dart';
 import 'screens/events_screen.dart';
 import 'screens/home_feed_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
 /// Root widget for Volenta - Community Connect.
 class VolentaApp extends StatelessWidget {
-  const VolentaApp({super.key});
+  const VolentaApp({
+    super.key,
+    this.home,
+  });
+
+  /// Optional override used in tests to start directly at a specific screen.
+  final Widget? home;
 
   @override
   Widget build(BuildContext context) {
@@ -24,34 +31,37 @@ class VolentaApp extends StatelessWidget {
         darkTheme: AppTheme.dark,
         themeMode: ThemeMode.system,
         onGenerateRoute: AppRoutes.onGenerateRoute,
-        home: const _VolentaShell(),
+        home: home ?? const SplashScreen(),
       ),
     );
   }
 }
 
-class _VolentaShell extends StatefulWidget {
-  const _VolentaShell();
+/// Main bottom-navigation shell hosting Feed, Events, and Profile screens.
+class VolentaShell extends StatefulWidget {
+  const VolentaShell({super.key});
 
   @override
-  State<_VolentaShell> createState() => _VolentaShellState();
+  State<VolentaShell> createState() => _VolentaShellState();
 }
 
-class _VolentaShellState extends State<_VolentaShell> {
+class _VolentaShellState extends State<VolentaShell> {
   int _selectedIndex = 0;
 
   static const List<Widget> _pages = <Widget>[
-    HomeFeedScreen(),
-    EventsScreen(),
-    ProfileScreen(),
+    HomeFeedScreen(key: ValueKey<int>(0)),
+    EventsScreen(key: ValueKey<int>(1)),
+    ProfileScreen(key: ValueKey<int>(2)),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: _pages,
+      body: AnimatedSwitcher(
+        duration: AppConstants.animDuration,
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        child: _pages[_selectedIndex],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
@@ -59,17 +69,17 @@ class _VolentaShellState extends State<_VolentaShell> {
         destinations: const <NavigationDestination>[
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
+            selectedIcon: Icon(Icons.home_rounded),
             label: 'Feed',
           ),
           NavigationDestination(
             icon: Icon(Icons.event_outlined),
-            selectedIcon: Icon(Icons.event),
+            selectedIcon: Icon(Icons.event_rounded),
             label: 'Events',
           ),
           NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded),
             label: 'Profile',
           ),
         ],
