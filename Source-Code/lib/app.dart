@@ -8,6 +8,7 @@ import 'providers/community_provider.dart';
 import 'routes/app_routes.dart';
 import 'screens/explore_opportunities_screen.dart';
 import 'screens/my_activities_screen.dart';
+import 'screens/ngo_dashboard_screen.dart';
 import 'screens/notifications_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/role_dashboards.dart';
@@ -75,9 +76,17 @@ class _VolentaShellState extends State<VolentaShell> {
     final auth = context.watch<AuthProvider>();
     final unreadCount = context.watch<CommunityProvider>().unreadNotificationsCount;
 
-    final homeScreen = auth.role == UserRole.volunteer
-        ? const VolunteerDashboardScreen(key: ValueKey<int>(0))
-        : RoleDashboardScreen(key: const ValueKey<int>(0), targetRole: auth.role);
+    final Widget homeScreen;
+    if (auth.role == UserRole.volunteer) {
+      homeScreen = const VolunteerDashboardScreen(key: ValueKey<int>(0));
+    } else if (auth.role == UserRole.ngo) {
+      homeScreen = const NgoDashboardScreen(key: ValueKey<int>(0));
+    } else {
+      homeScreen = RoleDashboardScreen(
+        key: const ValueKey<int>(0),
+        targetRole: auth.role,
+      );
+    }
 
     final pages = <Widget>[
       homeScreen,

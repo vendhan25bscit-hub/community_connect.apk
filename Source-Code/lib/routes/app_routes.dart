@@ -5,6 +5,7 @@ import '../models/user_role.dart';
 import '../screens/create_post_screen.dart';
 import '../screens/edit_profile_screen.dart';
 import '../screens/login_screen.dart';
+import '../screens/ngo_dashboard_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/register_screen.dart';
 import '../screens/role_dashboards.dart';
@@ -75,7 +76,7 @@ abstract final class AppRoutes {
         );
       case ngoDashboard:
         return MaterialPageRoute<void>(
-          builder: (_) => const RoleDashboardScreen(targetRole: UserRole.ngo),
+          builder: (_) => const NgoDashboardScreen(),
           settings: settings,
         );
       case adminDashboard:

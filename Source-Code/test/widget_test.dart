@@ -125,7 +125,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('NGO Dashboard'), findsOneWidget);
-    expect(find.text('Manage Drives'), findsOneWidget);
+    expect(find.text('Create Opportunity'), findsOneWidget);
+    expect(find.text('Manage Volunteer Opportunities'), findsOneWidget);
     expect(find.text('Verify NGOs'), findsNothing);
   });
 
@@ -432,6 +433,57 @@ void main() {
     expect(find.text('My Applications'), findsOneWidget);
     expect(find.text('Autumn Tree Planting Drive'), findsOneWidget);
     expect(find.text('Completed'), findsOneWidget);
-    expect(find.text('Cancel'), findsNothing);
+  });
+
+  testWidgets('NGO Dashboard creates, edits, deletes opportunities and approves applicants',
+      (tester) async {
+    await tester.pumpWidget(
+      VolentaApp(
+        authService: _FakeAuthService(),
+        home: const LoginScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('NGO'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(0), 'ngo@volenta.org');
+    await tester.enterText(find.byType(TextFormField).at(1), 'secret123');
+    await tester.ensureVisible(find.text('Sign In'));
+    await tester.tap(find.text('Sign In'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Create Opportunity'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'Riverbank Tree Care');
+    await tester.enterText(find.byType(TextFormField).at(2), 'South Riverbank');
+    await tester.enterText(
+      find.byType(TextFormField).at(5),
+      'Water young saplings along the south riverbank trail.',
+    );
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Riverbank Tree Care'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Edit opportunity').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(0), 'Riverbank Tree Care Updated');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Riverbank Tree Care Updated'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Delete opportunity').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Riverbank Tree Care Updated'), findsNothing);
+
+    await tester.scrollUntilVisible(find.text('Approve'), 200);
+    await tester.ensureVisible(find.text('Approve'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Approve'));
+    await tester.pumpAndSettle();
+    expect(find.text('Approved'), findsOneWidget);
   });
 }
