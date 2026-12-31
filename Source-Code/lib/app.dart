@@ -7,6 +7,7 @@ import 'providers/auth_provider.dart';
 import 'providers/community_provider.dart';
 import 'routes/app_routes.dart';
 import 'screens/explore_opportunities_screen.dart';
+import 'screens/admin_dashboard_screen.dart';
 import 'screens/my_activities_screen.dart';
 import 'screens/ngo_dashboard_screen.dart';
 import 'screens/notifications_screen.dart';
@@ -81,6 +82,8 @@ class _VolentaShellState extends State<VolentaShell> {
       homeScreen = const VolunteerDashboardScreen(key: ValueKey<int>(0));
     } else if (auth.role == UserRole.ngo) {
       homeScreen = const NgoDashboardScreen(key: ValueKey<int>(0));
+    } else if (auth.role == UserRole.admin) {
+      homeScreen = const AdminDashboardScreen(key: ValueKey<int>(0));
     } else {
       homeScreen = RoleDashboardScreen(
         key: const ValueKey<int>(0),

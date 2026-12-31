@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app.dart';
 import '../models/user_role.dart';
+import '../screens/admin_dashboard_screen.dart';
 import '../screens/chat_screen.dart';
 import '../screens/create_post_screen.dart';
 import '../screens/edit_profile_screen.dart';
@@ -95,7 +96,7 @@ abstract final class AppRoutes {
         );
       case adminDashboard:
         return MaterialPageRoute<void>(
-          builder: (_) => const RoleDashboardScreen(targetRole: UserRole.admin),
+          builder: (_) => const AdminDashboardScreen(),
           settings: settings,
         );
       default:

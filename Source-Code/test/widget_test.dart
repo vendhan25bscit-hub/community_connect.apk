@@ -209,12 +209,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Admin Dashboard'), findsOneWidget);
-    expect(find.text('Verify NGOs'), findsAtLeastNWidgets(1));
+    expect(find.text('Platform Administration'), findsOneWidget);
 
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Open Community Feed'));
+    await tester.tap(find.byTooltip('Open Community Feed'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Profile'));
@@ -625,5 +622,46 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('See you at 7:15 AM!'), findsOneWidget);
+  });
+
+  testWidgets('AdminDashboard displays statistics and manages users, NGOs, and reports',
+      (tester) async {
+    await tester.pumpWidget(
+      VolentaApp(
+        authService: _FakeAuthService(),
+        home: const LoginScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Admin'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).at(0), 'admin@volenta.org');
+    await tester.enterText(find.byType(TextFormField).at(1), 'secret123');
+    await tester.ensureVisible(find.text('Sign In'));
+    await tester.tap(find.text('Sign In'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Admin Dashboard'), findsOneWidget);
+    expect(find.text('Open Reports'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Aarav Sharma'), 150);
+    expect(find.text('Aarav Sharma'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('NGOs'), 150);
+    await tester.tap(find.text('NGOs'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cedar Youth Hub'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Verify NGO'), 150);
+    await tester.tap(find.text('Verify NGO'));
+    await tester.pumpAndSettle();
+    expect(find.text('Unverify'), findsAtLeastNWidgets(1));
+
+    await tester.scrollUntilVisible(find.text('Reports'), -150);
+    await tester.tap(find.text('Reports'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Resolve'), 150);
+    await tester.tap(find.text('Resolve'));
+    await tester.pumpAndSettle();
+    expect(find.text('Resolve'), findsNothing);
   });
 }
