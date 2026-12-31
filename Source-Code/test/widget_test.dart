@@ -370,4 +370,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Clear Filters'), findsOneWidget);
   });
+
+  testWidgets('Tapping an opportunity opens OpportunityDetailScreen and Apply Now works',
+      (tester) async {
+    await tester.pumpWidget(
+      VolentaApp(
+        authService: _FakeAuthService(),
+        home: const ExploreOpportunitiesScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Weekend Lakefront Cleanup'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Opportunity Details'), findsOneWidget);
+    expect(find.text('Organization Details'), findsOneWidget);
+    expect(find.text('hello@greenvieweco.org'), findsOneWidget);
+    expect(find.text('Activity Description'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Required Skills'), 200);
+    expect(find.text('Required Skills'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Apply Now'), 200);
+    await tester.tap(find.text('Apply Now'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Applied'), findsOneWidget);
+  });
 }

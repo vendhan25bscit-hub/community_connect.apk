@@ -9,6 +9,7 @@ import '../widgets/category_chip_bar.dart';
 import '../widgets/opportunity_card.dart';
 import '../widgets/responsive_body.dart';
 import '../widgets/role_guard.dart';
+import 'opportunity_detail_screen.dart';
 
 /// Explore screen showcasing local volunteer opportunities with search and
 /// category, date, and required-skills filters.
@@ -181,6 +182,14 @@ class _ExploreOpportunitiesScreenState extends State<ExploreOpportunitiesScreen>
                             opportunity: opportunity,
                             onToggleSave: () =>
                                 provider.toggleSaveOpportunity(opportunity.id),
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (_) => OpportunityDetailScreen(
+                                  opportunityId: opportunity.id,
+                                ),
+                              ),
+                            ),
                           );
                         },
                       ),

@@ -11,10 +11,12 @@ class OpportunityCard extends StatelessWidget {
     super.key,
     required this.opportunity,
     required this.onToggleSave,
+    this.onTap,
   });
 
   final Opportunity opportunity;
   final VoidCallback onToggleSave;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +26,9 @@ class OpportunityCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       clipBehavior: Clip.antiAlias,
-      child: Column(
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
@@ -196,6 +200,7 @@ class OpportunityCard extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }
