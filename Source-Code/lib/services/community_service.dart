@@ -98,6 +98,18 @@ class CommunityService {
         location: 'East Lakefront Park',
         volunteersJoined: 14,
         volunteersNeeded: 20,
+        isEnvironmental: true,
+      ),
+      CommunityEvent(
+        id: 'evt-4',
+        title: 'Urban Tree Canopy Planting',
+        organizer: 'Greenview Eco Circle',
+        category: 'Cleanups',
+        dateLabel: 'Sun, 8:00 AM',
+        location: 'North Ridge Park',
+        volunteersJoined: 12,
+        volunteersNeeded: 18,
+        isEnvironmental: true,
       ),
       CommunityEvent(
         id: 'evt-2',

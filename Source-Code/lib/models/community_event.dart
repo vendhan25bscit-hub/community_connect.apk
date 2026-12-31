@@ -1,4 +1,4 @@
-/// Represents a local volunteer or neighborhood event.
+/// Represents a local volunteer or environmental community event.
 class CommunityEvent {
   const CommunityEvent({
     required this.id,
@@ -9,6 +9,7 @@ class CommunityEvent {
     required this.location,
     required this.volunteersJoined,
     required this.volunteersNeeded,
+    this.isEnvironmental = false,
     this.isJoined = false,
   });
 
@@ -20,6 +21,7 @@ class CommunityEvent {
   final String location;
   final int volunteersJoined;
   final int volunteersNeeded;
+  final bool isEnvironmental;
   final bool isJoined;
 
   double get fillProgress =>
@@ -34,6 +36,7 @@ class CommunityEvent {
     String? location,
     int? volunteersJoined,
     int? volunteersNeeded,
+    bool? isEnvironmental,
     bool? isJoined,
   }) {
     return CommunityEvent(
@@ -45,6 +48,7 @@ class CommunityEvent {
       location: location ?? this.location,
       volunteersJoined: volunteersJoined ?? this.volunteersJoined,
       volunteersNeeded: volunteersNeeded ?? this.volunteersNeeded,
+      isEnvironmental: isEnvironmental ?? this.isEnvironmental,
       isJoined: isJoined ?? this.isJoined,
     );
   }

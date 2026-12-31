@@ -140,6 +140,12 @@ class CommunityProvider extends ChangeNotifier {
 
   List<CommunityEvent> get events => List<CommunityEvent>.unmodifiable(_events);
 
+  List<CommunityEvent> get environmentalEvents =>
+      _events.where((e) => e.isEnvironmental).toList();
+
+  List<CommunityEvent> get localVolunteeringEvents =>
+      _events.where((e) => !e.isEnvironmental).toList();
+
   List<Opportunity> get allOpportunities =>
       List<Opportunity>.unmodifiable(_opportunities);
 
