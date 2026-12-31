@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../models/admin_records.dart';
 import '../models/chat_message.dart';
 import '../models/community_event.dart';
 import '../models/community_member.dart';
@@ -145,6 +146,58 @@ class CommunityProvider extends ChangeNotifier {
       ],
     ),
   ];
+
+  final List<ManagedUser> _managedUsers = <ManagedUser>[
+    const ManagedUser(
+      id: 'usr-1',
+      name: 'Aarav Sharma',
+      email: 'aarav.sharma@volenta.org',
+      role: UserRole.volunteer,
+    ),
+    const ManagedUser(
+      id: 'usr-2',
+      name: 'Ananya Rao',
+      email: 'ananya.rao@volenta.org',
+      role: UserRole.student,
+    ),
+    const ManagedUser(
+      id: 'usr-3',
+      name: 'Meera Nair',
+      email: 'meera.nair@greenvieweco.org',
+      role: UserRole.ngo,
+    ),
+  ];
+
+  final List<ManagedNgo> _managedNgos = <ManagedNgo>[
+    const ManagedNgo(
+      id: 'ngo-1',
+      name: 'Greenview Eco Circle',
+      district: 'Greenview District',
+      isVerified: true,
+    ),
+    const ManagedNgo(
+      id: 'ngo-2',
+      name: 'Cedar Youth Hub',
+      district: 'Cedar District',
+      isVerified: false,
+    ),
+  ];
+
+  final List<ContentReport> _contentReports = <ContentReport>[
+    const ContentReport(
+      id: 'rep-1',
+      title: 'Outdated Event Time Listed',
+      reason: 'Venue schedule changed from 8 AM to 9 AM.',
+      reportedBy: 'Rohan Patel',
+    ),
+    const ContentReport(
+      id: 'rep-2',
+      title: 'Duplicate Pantry Post',
+      reason: 'Posted twice in Food Drive feed.',
+      reportedBy: 'Priya Menon',
+      isResolved: true,
+    ),
+  ];
   String _selectedCategory = 'All';
   String _selectedDateFilter = 'All Dates';
   String _selectedSkillFilter = 'All Skills';
@@ -203,6 +256,49 @@ class CommunityProvider extends ChangeNotifier {
 
   List<ChatThread> get chatThreads =>
       List<ChatThread>.unmodifiable(_chatThreads);
+
+  List<ManagedUser> get managedUsers =>
+      List<ManagedUser>.unmodifiable(_managedUsers);
+
+  List<ManagedNgo> get managedNgos =>
+      List<ManagedNgo>.unmodifiable(_managedNgos);
+
+  List<ContentReport> get contentReports =>
+      List<ContentReport>.unmodifiable(_contentReports);
+
+  int get openReportsCount =>
+      _contentReports.where((r) => !r.isResolved).length;
+
+  int get verifiedNgosCount =>
+      _managedNgos.where((n) => n.isVerified).length;
+
+  void toggleUserActive(String id) {
+    final index = _managedUsers.indexWhere((u) => u.id == id);
+    if (index == -1) return;
+    _managedUsers[index] =
+        _managedUsers[index].copyWith(isActive: !_managedUsers[index].isActive);
+    notifyListeners();
+  }
+
+  void toggleNgoVerified(String id) {
+    final index = _managedNgos.indexWhere((n) => n.id == id);
+    if (index == -1) return;
+    _managedNgos[index] =
+        _managedNgos[index].copyWith(isVerified: !_managedNgos[index].isVerified);
+    notifyListeners();
+  }
+
+  void resolveReport(String id) {
+    final index = _contentReports.indexWhere((r) => r.id == id);
+    if (index == -1 || _contentReports[index].isResolved) return;
+    _contentReports[index] = _contentReports[index].copyWith(isResolved: true);
+    notifyListeners();
+  }
+
+  void deleteCommunityEvent(String id) {
+    _events.removeWhere((e) => e.id == id);
+    notifyListeners();
+  }
 
   ChatThread? chatThreadById(String id) {
     for (final thread in _chatThreads) {
