@@ -5,7 +5,34 @@ import '../models/community_member.dart';
 import '../models/community_post.dart';
 import '../services/community_service.dart';
 
-/// State container for Volenta community feed, events, and member actions.
+/// Represents an in-app community notification item.
+class CommunityNotification {
+  const CommunityNotification({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.timeAgo,
+    this.isRead = false,
+  });
+
+  final String id;
+  final String title;
+  final String body;
+  final String timeAgo;
+  final bool isRead;
+
+  CommunityNotification copyWith({bool? isRead}) {
+    return CommunityNotification(
+      id: id,
+      title: title,
+      body: body,
+      timeAgo: timeAgo,
+      isRead: isRead ?? this.isRead,
+    );
+  }
+}
+
+/// State container for Volenta community feed, events, notifications, and member actions.
 class CommunityProvider extends ChangeNotifier {
   CommunityProvider({CommunityService? service})
       : _service = service ?? CommunityService() {
@@ -20,6 +47,27 @@ class CommunityProvider extends ChangeNotifier {
   List<CommunityPost> _posts = <CommunityPost>[];
   final List<CommunityPost> _customPosts = <CommunityPost>[];
   List<CommunityEvent> _events = <CommunityEvent>[];
+  final List<CommunityNotification> _notifications = <CommunityNotification>[
+    const CommunityNotification(
+      id: 'notif-1',
+      title: 'Lakefront Cleanup Reminder',
+      body: 'East Lakefront Park cleanup starts Saturday at 7:30 AM. Bring a water bottle!',
+      timeAgo: '15m ago',
+    ),
+    const CommunityNotification(
+      id: 'notif-2',
+      title: 'New Mutual Aid Request',
+      body: 'Priya Menon is looking for 4 volunteers for Sunday Community Pantry Restock.',
+      timeAgo: '1h ago',
+    ),
+    const CommunityNotification(
+      id: 'notif-3',
+      title: 'Welcome to Volenta',
+      body: 'Your Greenview District volunteer profile is active and ready.',
+      timeAgo: '1d ago',
+      isRead: true,
+    ),
+  ];
   String _selectedCategory = 'All';
   String _searchQuery = '';
   bool _isLoaded = false;
@@ -44,7 +92,31 @@ class CommunityProvider extends ChangeNotifier {
 
   List<CommunityEvent> get events => List<CommunityEvent>.unmodifiable(_events);
 
+  List<CommunityNotification> get notifications =>
+      List<CommunityNotification>.unmodifiable(_notifications);
+
+  int get unreadNotificationsCount =>
+      _notifications.where((n) => !n.isRead).length;
+
   int get joinedEventsCount => _events.where((e) => e.isJoined).length;
+
+  void markNotificationRead(String id) {
+    final index = _notifications.indexWhere((n) => n.id == id);
+    if (index == -1 || _notifications[index].isRead) return;
+    _notifications[index] = _notifications[index].copyWith(isRead: true);
+    notifyListeners();
+  }
+
+  void markAllNotificationsRead() {
+    var changed = false;
+    for (var i = 0; i < _notifications.length; i++) {
+      if (!_notifications[i].isRead) {
+        _notifications[i] = _notifications[i].copyWith(isRead: true);
+        changed = true;
+      }
+    }
+    if (changed) notifyListeners();
+  }
 
   /// Hydrates persisted likes, RSVPs, profile, and user-created posts.
   Future<void> loadSavedState() async {
