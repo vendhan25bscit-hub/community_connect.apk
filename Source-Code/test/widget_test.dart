@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:volenta_community_connect/app.dart';
 import 'package:volenta_community_connect/models/user_role.dart';
+import 'package:volenta_community_connect/screens/edit_profile_screen.dart';
 import 'package:volenta_community_connect/screens/login_screen.dart';
+import 'package:volenta_community_connect/screens/profile_screen.dart';
 import 'package:volenta_community_connect/screens/register_screen.dart';
 import 'package:volenta_community_connect/services/auth_service.dart';
 
@@ -72,6 +75,9 @@ class _FakeAuthService extends AuthService {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues(<String, Object>{});
+
   testWidgets('Splash navigates through 3-step onboarding to Login', (tester) async {
     await tester.pumpWidget(VolentaApp(authService: _FakeAuthService()));
 
@@ -206,9 +212,57 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('admin@volenta.org'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Log Out'));
-    await tester.tap(find.text('Log Out'));
+    await tester.tap(find.byTooltip('Log out'));
     await tester.pumpAndSettle();
     expect(find.text('Welcome Back'), findsOneWidget);
+  });
+
+  testWidgets('Profile displays details and Edit Profile saves changes', (tester) async {
+    await tester.pumpWidget(
+      VolentaApp(
+        authService: _FakeAuthService(),
+        home: const ProfileScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('My Profile'), findsOneWidget);
+    expect(find.byTooltip('Home'), findsOneWidget);
+    expect(find.text('aarav.sharma@volenta.org'), findsOneWidget);
+    expect(find.text('+91 98765 43210'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('First Aid'), 200);
+    expect(find.text('First Aid'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Edit profile'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Profile Photo'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).at(3), 'Riverdale West');
+    await tester.enterText(find.byType(TextFormField).at(4), 'Logistics, First Aid');
+    await tester.scrollUntilVisible(
+      find.text('Save Profile'),
+      200,
+      scrollable: find.descendant(
+        of: find.byType(EditProfileScreen),
+        matching: find.byType(Scrollable),
+      ).first,
+    );
+    await tester.ensureVisible(find.text('Save Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(EditProfileScreen), findsNothing);
+    expect(find.text('Riverdale West'), findsAtLeastNWidgets(1));
+    await tester.scrollUntilVisible(
+      find.text('Logistics'),
+      150,
+      scrollable: find.descendant(
+        of: find.byType(ProfileScreen),
+        matching: find.byType(Scrollable),
+      ).first,
+    );
+    expect(find.text('Logistics'), findsOneWidget);
   });
 }

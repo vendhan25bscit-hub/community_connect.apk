@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app.dart';
 import '../models/user_role.dart';
 import '../screens/create_post_screen.dart';
+import '../screens/edit_profile_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/onboarding_screen.dart';
 import '../screens/register_screen.dart';
@@ -17,6 +18,7 @@ abstract final class AppRoutes {
   static const String register = '/register';
   static const String shell = '/home';
   static const String createPost = '/create-post';
+  static const String editProfile = '/edit-profile';
 
   static const String volunteerDashboard = '/dashboard/volunteer';
   static const String studentDashboard = '/dashboard/student';
@@ -53,6 +55,11 @@ abstract final class AppRoutes {
       case createPost:
         return MaterialPageRoute<void>(
           builder: (_) => const CreatePostScreen(),
+          settings: settings,
+        );
+      case editProfile:
+        return MaterialPageRoute<void>(
+          builder: (_) => const EditProfileScreen(),
           settings: settings,
         );
       case volunteerDashboard:

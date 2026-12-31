@@ -8,7 +8,7 @@ import '../routes/app_routes.dart';
 import '../widgets/responsive_body.dart';
 import '../widgets/stat_badge.dart';
 
-/// Displays the active member's profile, impact metrics, and logout action.
+/// Displays the member's photo, contact details, location, skills, interests, and impact.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -24,6 +24,19 @@ class ProfileScreen extends StatelessWidget {
     }
   }
 
+  static IconData _photoIconFor(String preset) {
+    switch (preset) {
+      case 'leaf':
+        return Icons.eco_rounded;
+      case 'heart':
+        return Icons.volunteer_activism_rounded;
+      case 'star':
+        return Icons.auto_awesome_rounded;
+      default:
+        return Icons.person_rounded;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CommunityProvider>();
@@ -32,19 +45,26 @@ class ProfileScreen extends StatelessWidget {
     final displayName = (auth.userName != null && auth.userName!.isNotEmpty)
         ? auth.userName!
         : member.name;
+    final displayEmail = (auth.userEmail != null && auth.userEmail!.isNotEmpty)
+        ? auth.userEmail!
+        : member.email;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          children: [
-            Icon(Icons.person_rounded, color: colorScheme.primary),
-            const SizedBox(width: 10),
-            Text('My Impact', style: theme.textTheme.titleLarge),
-          ],
+        leading: IconButton(
+          tooltip: 'Home',
+          onPressed: () => Navigator.pushReplacementNamed(context, auth.dashboardRoute),
+          icon: Icon(Icons.home_rounded, color: colorScheme.primary),
         ),
+        title: Text('My Profile', style: theme.textTheme.titleLarge),
         actions: [
+          IconButton(
+            tooltip: 'Edit profile',
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.editProfile),
+            icon: Icon(Icons.edit_rounded, color: colorScheme.primary),
+          ),
           IconButton(
             tooltip: 'Log out',
             onPressed: auth.isLoading ? null : () => _handleLogout(context),
@@ -68,15 +88,38 @@ class ProfileScreen extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  CircleAvatar(
-                    radius: 30,
-                    backgroundColor: Colors.white,
-                    foregroundColor: colorScheme.primary,
-                    child: Text(
-                      displayName.characters.first.toUpperCase(),
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color: colorScheme.primary,
-                      ),
+                  GestureDetector(
+                    onTap: () => Navigator.pushNamed(context, AppRoutes.editProfile),
+                    child: Stack(
+                      children: [
+                        CircleAvatar(
+                          radius: 34,
+                          backgroundColor: Colors.white,
+                          foregroundColor: colorScheme.primary,
+                          child: Icon(
+                            _photoIconFor(member.photoPreset),
+                            size: 34,
+                            color: colorScheme.primary,
+                          ),
+                        ),
+                        Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: colorScheme.primary,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 1.5),
+                            ),
+                            child: const Icon(
+                              Icons.camera_alt_rounded,
+                              size: 12,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -90,22 +133,25 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          auth.userEmail ?? member.role,
-                          style: theme.textTheme.bodyMedium?.copyWith(
+                          '${auth.role.label} • ${member.role}',
+                          style: theme.textTheme.bodySmall?.copyWith(
                             color: Colors.white.withValues(alpha: 0.92),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 4),
                         Row(
                           children: [
                             const Icon(Icons.location_on_rounded,
                                 size: 14, color: Colors.white70),
                             const SizedBox(width: 4),
-                            Text(
-                              member.neighborhood,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: Colors.white70,
+                            Expanded(
+                              child: Text(
+                                member.neighborhood,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: Colors.white70,
+                                ),
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ],
@@ -161,20 +207,82 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Card(
-              child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                leading: CircleAvatar(
-                  backgroundColor: colorScheme.primary.withValues(alpha: 0.12),
-                  child: Icon(auth.role.icon, color: colorScheme.primary),
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Contact & Location', style: theme.textTheme.titleMedium),
+                        TextButton.icon(
+                          onPressed: () =>
+                              Navigator.pushNamed(context, AppRoutes.editProfile),
+                          icon: const Icon(Icons.edit_rounded, size: 16),
+                          label: const Text('Edit Profile'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      leading: Icon(Icons.email_rounded, color: colorScheme.primary),
+                      title: const Text('Email'),
+                      subtitle: Text(displayEmail),
+                    ),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      leading: Icon(Icons.phone_rounded, color: colorScheme.primary),
+                      title: const Text('Phone'),
+                      subtitle: Text(member.phone),
+                    ),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      leading: Icon(Icons.location_on_rounded, color: colorScheme.primary),
+                      title: const Text('Location'),
+                      subtitle: Text(member.neighborhood),
+                    ),
+                  ],
                 ),
-                title: Text('${auth.role.label} Role Active', style: theme.textTheme.titleSmall),
-                subtitle: Text(
-                  '${provider.joinedEventsCount} upcoming event RSVP(s) in ${member.neighborhood}',
-                ),
-                trailing: TextButton(
-                  onPressed: () =>
-                      Navigator.pushReplacementNamed(context, auth.dashboardRoute),
-                  child: const Text('Dashboard'),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Skills', style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: member.skills
+                          .map((skill) => Chip(label: Text(skill)))
+                          .toList(),
+                    ),
+                    const SizedBox(height: 16),
+                    Text('Interests', style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: member.interests
+                          .map(
+                            (interest) => Chip(
+                              avatar: Icon(Icons.favorite_rounded,
+                                  size: 15, color: colorScheme.primary),
+                              label: Text(interest),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  ],
                 ),
               ),
             ),
