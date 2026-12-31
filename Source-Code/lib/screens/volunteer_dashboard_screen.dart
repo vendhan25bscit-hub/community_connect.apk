@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../app.dart';
 import '../core/app_constants.dart';
-import '../models/community_post.dart';
 import '../models/user_role.dart';
 import '../providers/auth_provider.dart';
 import '../providers/community_provider.dart';
@@ -13,6 +12,7 @@ import '../widgets/event_card.dart';
 import '../widgets/responsive_body.dart';
 import '../widgets/role_guard.dart';
 import '../widgets/stat_badge.dart';
+import 'opportunity_detail_screen.dart';
 
 /// Dedicated dashboard for volunteers featuring welcome banner, quick actions,
 /// activity statistics, recommended opportunities, and upcoming events.
@@ -32,10 +32,7 @@ class VolunteerDashboardScreen extends StatelessWidget {
         ? auth.userName!
         : member.name;
 
-    final recommended = _recommendedOpportunities(
-      posts: community.filteredPosts,
-      interests: member.interests,
-    );
+    final matched = community.matchedOpportunities.take(3).toList();
     final upcomingEvents = community.events;
 
     final theme = Theme.of(context);
@@ -197,34 +194,69 @@ class VolunteerDashboardScreen extends StatelessWidget {
               children: [
                 Text('Recommended Opportunities', style: theme.textTheme.titleMedium),
                 TextButton(
-                  onPressed: () =>
-                      Navigator.pushReplacementNamed(context, AppRoutes.shell),
+                  onPressed: () => Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const VolentaShell(initialTab: 1),
+                    ),
+                  ),
                   child: const Text('See All'),
                 ),
               ],
             ),
             const SizedBox(height: 6),
-            for (final post in recommended)
+            for (final match in matched)
               Card(
                 margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => OpportunityDetailScreen(
+                        opportunityId: match.opportunity.id,
+                      ),
+                    ),
+                  ),
                   leading: CircleAvatar(
                     backgroundColor: colorScheme.primary.withValues(alpha: 0.12),
-                    child: Icon(categoryIconFor(post.category), color: colorScheme.primary),
+                    child: Icon(
+                      categoryIconFor(match.opportunity.category),
+                      color: colorScheme.primary,
+                    ),
                   ),
-                  title: Text(post.title, style: theme.textTheme.titleSmall),
-                  subtitle: Text('${post.category} • ${post.location}'),
-                  trailing: IconButton(
-                    tooltip: 'Support opportunity',
-                    onPressed: () => community.toggleLikePost(post.id),
-                    icon: Icon(
-                      post.isLiked
-                          ? Icons.thumb_up_alt_rounded
-                          : Icons.thumb_up_alt_outlined,
-                      color: post.isLiked
-                          ? colorScheme.primary
-                          : colorScheme.onSurfaceVariant,
+                  title: Text(match.opportunity.title, style: theme.textTheme.titleSmall),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 2),
+                      Text(
+                        '${match.opportunity.organization} • ${match.opportunity.location}',
+                      ),
+                      if (match.reasons.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          match.reasons.join(' • '),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  trailing: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: colorScheme.primary.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${match.score}% Match',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ),
@@ -242,18 +274,6 @@ class VolunteerDashboardScreen extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  static List<CommunityPost> _recommendedOpportunities({
-    required List<CommunityPost> posts,
-    required List<String> interests,
-  }) {
-    final lowerInterests = interests.map((i) => i.toLowerCase()).toSet();
-    final matched = posts
-        .where((post) => lowerInterests.contains(post.category.toLowerCase()))
-        .toList();
-    final source = matched.isNotEmpty ? matched : posts;
-    return source.take(2).toList();
   }
 }
 

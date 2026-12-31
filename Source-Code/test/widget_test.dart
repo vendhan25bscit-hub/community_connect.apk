@@ -3,7 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:volenta_community_connect/app.dart';
+import 'package:volenta_community_connect/models/community_member.dart';
+import 'package:volenta_community_connect/models/opportunity.dart';
 import 'package:volenta_community_connect/models/user_role.dart';
+import 'package:volenta_community_connect/services/matching_service.dart';
 import 'package:volenta_community_connect/screens/edit_profile_screen.dart';
 import 'package:volenta_community_connect/screens/explore_opportunities_screen.dart';
 import 'package:volenta_community_connect/screens/login_screen.dart';
@@ -485,5 +488,62 @@ void main() {
     await tester.tap(find.text('Approve'));
     await tester.pumpAndSettle();
     expect(find.text('Approved'), findsOneWidget);
+  });
+
+  test('MatchingService ranks opportunities by skills, interests, and location', () {
+    const member = CommunityMember(
+      name: 'Test Volunteer',
+      role: 'Volunteer',
+      neighborhood: 'Cedar District',
+      email: 'test@volenta.org',
+      phone: '1234567890',
+      photoPreset: 'cobalt',
+      skills: <String>['Tutoring', 'Communication'],
+      interests: <String>['Education'],
+      hoursVolunteered: 5,
+      eventsAttended: 1,
+      postsShared: 0,
+    );
+
+    const opportunities = <Opportunity>[
+      Opportunity(
+        id: 'low',
+        title: 'Park Maintenance',
+        imageLabel: 'Park',
+        location: 'West Valley',
+        date: 'Mon',
+        dateBucket: 'This Week',
+        description: 'Maintain park benches.',
+        category: 'Cleanups',
+        organization: 'Valley Group',
+        organizationAbout: 'Local group',
+        organizationContact: 'a@b.org',
+        requiredSkills: <String>['Carpentry'],
+      ),
+      Opportunity(
+        id: 'high',
+        title: 'Library Reading Mentors',
+        imageLabel: 'Library',
+        location: 'Cedar Street Library',
+        date: 'Sun',
+        dateBucket: 'This Weekend',
+        description: 'Mentor students.',
+        category: 'Education',
+        organization: 'Cedar Youth Hub',
+        organizationAbout: 'Youth center',
+        organizationContact: 'c@d.org',
+        requiredSkills: <String>['Tutoring', 'Communication'],
+      ),
+    ];
+
+    final matches = const MatchingService().matchOpportunities(
+      member: member,
+      opportunities: opportunities,
+    );
+
+    expect(matches.first.opportunity.id, 'high');
+    expect(matches.first.score, 100);
+    expect(matches.last.opportunity.id, 'low');
+    expect(matches.last.score, 0);
   });
 }
