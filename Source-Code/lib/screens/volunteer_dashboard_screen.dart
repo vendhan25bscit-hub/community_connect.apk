@@ -49,6 +49,20 @@ class VolunteerDashboardScreen extends StatelessWidget {
         ),
         actions: [
           IconButton(
+            tooltip: 'Notifications',
+            onPressed: () => Navigator.pushReplacement(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => const VolentaShell(initialTab: 3),
+              ),
+            ),
+            icon: Badge(
+              isLabelVisible: community.unreadNotificationsCount > 0,
+              label: Text('${community.unreadNotificationsCount}'),
+              child: Icon(Icons.notifications_rounded, color: colorScheme.primary),
+            ),
+          ),
+          IconButton(
             tooltip: 'My Profile',
             onPressed: () => Navigator.pushReplacement(
               context,

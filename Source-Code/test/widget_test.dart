@@ -546,4 +546,27 @@ void main() {
     expect(matches.last.opportunity.id, 'low');
     expect(matches.last.score, 0);
   });
+
+  testWidgets('Notifications screen filters history by type and clears unread badge',
+      (tester) async {
+    await tester.pumpWidget(
+      VolentaApp(
+        authService: _FakeAuthService(),
+        home: const VolentaShell(initialTab: 3),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lakefront Cleanup Reminder'), findsOneWidget);
+    expect(find.text('New Opportunity: Senior Wellness Camp'), findsOneWidget);
+
+    await tester.tap(find.text('Activity Reminder').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Lakefront Cleanup Reminder'), findsOneWidget);
+    expect(find.text('New Opportunity: Senior Wellness Camp'), findsNothing);
+
+    await tester.tap(find.text('Mark all read'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mark all read'), findsNothing);
+  });
 }
