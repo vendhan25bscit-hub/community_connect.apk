@@ -1,167 +1,125 @@
-# <App Name>
+# Volenta - Community Connect
 
-> **Chest No:** `<Chest Number>`  
-> **Platform:** Android (Flutter)  
-> **Latest Release:** `v1.0.0` — `apk/<AppName>.apk`  
-> **Status:** `<Completed / Prototype / In Progress>`
+## 1. App Name
+**Volenta - Community Connect**
 
----
+## 2. App Description
+**Volenta - Community Connect** is a cross-platform Flutter mobile application designed to connect local volunteers, students, NGOs, and community administrators in one unified platform. Built with a clean blue-and-white Material 3 interface, Volenta makes it effortless to discover neighborhood volunteer opportunities, join environmental and local drives, coordinate with authorized NGO organizers, and track personal community impact.
 
-## Description
+## 3. Key Features
+- **Animated Launch & Onboarding**: Branded blue-gradient splash screen with loading animation that transitions automatically into a 3-step onboarding flow (*Volunteer Opportunities*, *Community Connections*, *Helping People*) with `Skip`, `Next`, and `Get Started` controls.
+- **Firebase Authentication**: Email/password registration, sign-in, password reset dialog, logout, inline error/success banners, and shared form validation.
+- **4-Role Access Control (RBAC)**: Dedicated workflows and route guards for **Volunteer**, **Student**, **NGO**, and **Admin** roles.
+- **Smart Volunteer Matching**: Scores and recommends opportunities based on each user's **skills**, **interests**, and **location** (`MatchingService`).
+- **Explore & Multi-Criteria Filtering**: Search opportunities by keyword and filter by **category**, **date**, and **required skills**.
+- **Detailed Opportunity & Application Lifecycle**: View organization details, activity description, date, location, and required skills; apply (`Pending`), view status (`Pending`, `Approved`, `Completed`, `Cancelled`), and cancel applications when permitted.
+- **NGO Management Dashboard**: Create, edit, and delete volunteer opportunities, and review or approve/decline volunteer applicants.
+- **Admin Control Center**: View platform statistics cards (*Users*, *Verified NGOs*, *Opportunities*, *Open Reports*, *Activities*) and manage users, NGO verification, opportunities, reports, and community activities.
+- **Community Events**: Dedicated sections for **Environmental Programs** and **Local Volunteering Events** with RSVP capacity bars.
+- **In-App Messaging**: Direct chat threads between volunteers and authorized NGO organizers with message history and timestamps.
+- **Notification System**: Typed alerts (*Update*, *New Opportunity*, *Activity Reminder*), history filtering, tap-to-mark-read, and live unread badges.
+- **Editable Profile**: Customize profile photo preset, full name, email, phone, location, skills, and interests with local and cloud persistence.
+- **5-Tab Bottom Navigation**: Functional **Home**, **Explore**, **My Activities**, **Notifications**, and **Profile** tabs.
 
-<!-- Write a clear, engaging 6–8 line description covering:
-  1. What the app is and the real-world problem it solves.
-  2. Who the target users are.
-  3. Core workflows (what a user can actually do end-to-end).
-  4. What makes the experience smooth, safe, or practical.
-  5. Whether it runs offline/locally or connects to a backend.
-  6. The overall design approach (e.g., accessible Material 3 UI). -->
+## 4. Technology Stack / Technical Aspects
+- **Framework & Language**: Flutter (`3.47+`) & Dart (`SDK ^3.10.0`)
+- **UI & Design System**: Material 3 (`AppTheme` blue-and-white light/dark themes, responsive `ResponsiveBody` constraints, `AnimatedSwitcher` & `AnimatedContainer` transitions)
+- **State Management**: `provider` (`AuthProvider`, `CommunityProvider`)
+- **Authentication**: `firebase_core` & `firebase_auth` (Email/Password + Reset + Error Mapping)
+- **Database & Local Storage**: `cloud_firestore` (collections: `users`, `ngos`, `opportunities`, `applications`, `notifications`, `messages`) and `shared_preferences`
+- **Testing & Quality**: `flutter_test` (19 passing unit and widget tests) and `flutter_lints` (`flutter analyze` with zero issues)
 
-`<Line 1: Introduce the app and the problem it addresses.>`
-`<Line 2: Explain who the primary users are and how they benefit.>`
-`<Line 3: Describe the core end-to-end workflow.>`
-`<Line 4: Highlight key capabilities such as search, filtering, tracking, or alerts.>`
-`<Line 5: Explain data storage/persistence and offline support.>`
-`<Line 6: Mention the UI/UX design focus (accessibility, clarity, light/dark mode).>`
-`<Line 7: Note privacy, validation, or safety safeguards included.>`
-`<Line 8: Summarize the current scope (e.g., local demo vs. live multi-user backend).>`
+## 5. End-User Benefits
+- **For Volunteers**: Quickly find nearby opportunities matched to their skills and interests, apply in one tap, and track service hours.
+- **For Students**: Safely discover structured learning and community service drives with clear status tracking.
+- **For NGOs**: Publish and update volunteer drives in seconds, manage applicant pipelines, and communicate directly with volunteers.
+- **For Administrators**: Maintain platform trust through NGO verification, user status management, report resolution, and real-time statistics.
 
----
-
-## Outcome
-
-<!-- Summarize the concrete results achieved by this application in 3–5 lines or bullets. -->
-
-- **User Impact:** `<How the app simplifies, speeds up, or improves the target task.>`
-- **Functional Deliverable:** `<Fully working Flutter prototype with X screens, local persistence, and release APK.>`
-- **Quality & Reliability:** `<Verified with flutter analyze, unit/widget tests, and device/emulator testing.>`
-
----
-
-## Technology Used
-
-| Category | Technology / Tool |
-|---|---|
-| **Framework & Language** | Flutter, Dart |
-| **UI & Design** | Material 3 (`ThemeData`, light/dark themes, responsive layout) |
-| **State Management** | `<e.g., Provider / Riverpod / ChangeNotifier>` |
-| **Local Storage / DB** | `<e.g., SQLite (sqflite) / SharedPreferences / Hive>` |
-| **Media & Device APIs** | `<e.g., image_picker, path_provider, notifications, location>` |
-| **Testing & Quality** | `flutter_test`, `flutter analyze` |
-| **Version Control** | Git, GitHub (`commit-progression-changelog-builder` workflow) |
+## 6. Project Outcomes
+- Delivered a modular, maintainable Flutter codebase following clean separation of concerns (`models`, `services`, `providers`, `screens`, `widgets`, `routes`, `theme`, `utils`).
+- Implemented end-to-end RBAC enforcement and resilient Firestore CRUD wrappers that gracefully handle offline or unconfigured environments.
+- Achieved **0 analyzer issues** (`flutter analyze`) and **19/19 passing tests** (`flutter test`) covering onboarding, auth, RBAC, matching, CRUD, chat, notifications, and navigation.
 
 ---
 
-## Key Features
-
-- **<Feature 1 Name>:** `<1–2 line explanation of what it does and why it matters.>`
-- **<Feature 2 Name>:** `<1–2 line explanation.>`
-- **<Feature 3 Name>:** `<1–2 line explanation.>`
-- **<Feature 4 Name>:** `<1–2 line explanation.>`
-- **<Feature 5 Name>:** `<1–2 line explanation.>`
-- **<Feature 6 Name>:** `<1–2 line explanation.>`
-
----
-
-## Screenshots
-
-<!-- Replace or add screenshots saved inside assets/screenshots/ -->
-
-| App Shell | `<Screen 2>` | `<Screen 3>` |
-| :---: | :---: | :---: |
-| ![App Shell](assets/screenshots/01-app-shell.png) | `<!-- assets/screenshots/02-...png -->` | `<!-- assets/screenshots/03-...png -->` |
-
----
-
-## App Icon (Optional)
-
-To set a custom Android app icon:
-1. Upload a square PNG image to `assets/icon.png` (recommended `1024×1024`).
-2. Run inside `Source-Code/`:
-   ```bash
-   flutter pub get
-   dart run flutter_launcher_icons
-   ```
-3. Rebuild the app/APK.
-
-> **No image?** Just leave it — if `assets/icon.png` isn't added, the default Flutter icon stays as-is and nothing breaks.
-
----
-
-## Latest Release & APK
-
-- **Version:** `v1.0.0`
-- **Build Command:** `flutter build apk --release`
-- **APK File:** [`apk/`](apk/) → `apk/<AppName>.apk`
-- **Changelog Entry:** See the top section of [CHANGELOG.md](CHANGELOG.md) for the latest release notes and commit progression.
-
----
-
-## Project Structure
-
-```text
-.
-├── Source-Code/        # Flutter application (lib/, android/, web/, test/, pubspec.yaml)
-├── apk/                # Compiled release APK build output
-├── assets/
-│   └── screenshots/    # App screenshots embedded in README & documentation
-├── .agents/            # Commit progression changelog builder skill
-├── setup/              # Setup scripts (setup.ps1, setup.sh) & workflow instructions
-├── CHANGELOG.md        # Two-commit progression log & release history
-└── README.md           # Project overview & latest release documentation
-```
-
----
-
-## Getting Started (How to Run)
+## Installation Steps
 
 ### Prerequisites
-- Flutter SDK (latest stable)
-- Android Studio / Android SDK & JDK (for Android builds)
-- Git
+- Flutter SDK (`3.47.x` or later) and Dart SDK (`3.10.0` or later)
+- Android Studio / VS Code with Flutter & Dart extensions
+- A connected Android device, emulator, or desktop/web target
 
 ### Run Locally
 ```bash
 # 1. Clone the repository
-git clone <your-repo-url>
-cd <repo-folder>
+git clone https://github.com/vendhan25bscit-hub/community_connect.apk.git
+cd community_connect.apk/Source-Code
 
-# 2. Install Flutter dependencies
-cd Source-Code
+# 2. Install dependencies
 flutter pub get
 
-# 3. Run the app
+# 3. Verify static analysis and tests
+flutter analyze
+flutter test
+
+# 4. Run the application
 flutter run
 ```
 
-### Build Release APK
-```bash
-cd Source-Code
-flutter build apk --release
+---
+
+## Firebase Setup
+Volenta includes safe fallbacks so UI previews and tests run out of the box. To connect to a live Firebase project:
+1. Create a project in the [Firebase Console](https://console.firebase.google.com/).
+2. Enable **Authentication** -> **Sign-in method** -> **Email/Password**.
+3. Create a **Cloud Firestore** database and ensure collections exist or are writable for:
+   - `users`, `ngos`, `opportunities`, `applications`, `notifications`, `messages`
+4. Register an Android app using package name `com.volenta.community_connect`.
+5. Download `google-services.json` and place it at:
+   ```text
+   Source-Code/android/app/google-services.json
+   ```
+   *(Alternatively, run `flutterfire configure` inside `Source-Code/`.)*
+
+---
+
+## Project Structure
+```text
+greatest/
+├── README.md
+├── Source-Code/
+│   ├── .vscode/launch.json          # VS Code run configurations
+│   ├── pubspec.yaml                 # Volenta dependencies & SDK config
+│   ├── lib/
+│   │   ├── main.dart                # Firebase init & app entry point
+│   │   ├── app.dart                 # VolentaApp & 5-tab VolentaShell
+│   │   ├── core/                    # AppConstants & layout constants
+│   │   ├── models/                  # Opportunity, CommunityEvent, CommunityMember,
+│   │   │                            # UserRole, VolunteerApplication, ChatMessage,
+│   │   │                            # CommunityNotification, AdminRecords
+│   │   ├── providers/               # AuthProvider, CommunityProvider
+│   │   ├── routes/                  # AppRoutes (named routes & RBAC paths)
+│   │   ├── screens/                 # Splash, Onboarding, Login, Register,
+│   │   │                            # Dashboards (Volunteer/NGO/Admin), Explore,
+│   │   │                            # OpportunityDetail, MyActivities, Events,
+│   │   │                            # Chat, Notifications, Profile, EditProfile
+│   │   ├── services/                # AuthService, FirestoreService,
+│   │   │                            # CommunityService, MatchingService
+│   │   ├── theme/                   # Material 3 blue-and-white AppTheme
+│   │   ├── utils/                   # Form Validators
+│   │   └── widgets/                 # PostCard, EventCard, OpportunityCard,
+│   │                            # RoleGuard, RoleSelector, StatBadge,
+│   │                            # AppHeroBanner, AppStates, ResponsiveBody
+│   └── test/
+│       └── widget_test.dart         # 19 unit & widget tests
+└── assets/
+    └── screenshots/
+        └── 01-app-shell.png
 ```
-Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-release.apk` into `apk/<AppName>.apk`.
 
 ---
 
-## Testing & Verification
-
-| Check | Command | Result |
-|---|---|---|
-| Static Analysis | `flutter analyze` | `<PASS / Notes>` |
-| Unit & Widget Tests | `flutter test` | `<PASS / X tests passed>` |
-| Release Build | `flutter build apk --release` | `<PASS / File size>` |
-| Device / Emulator Test | `flutter run` | `<Device model & notes>` |
-
----
-
-## Limitations & Future Scope
-
-- **Current Limitations:** `<e.g., Local demo data only; no live cloud backend or push notifications yet.>`
-- **Future Enhancements:** `<e.g., Cloud sync, authentication, real-time notifications, analytics.>`
-
----
-
-## Changelog
-
-Every milestone is tracked using a two-commit progression workflow.  
-View the full history in [CHANGELOG.md](CHANGELOG.md).
+## Screenshots
+| App Shell & Community Feed |
+| :---: |
+| ![Volenta App Shell](assets/screenshots/01-app-shell.png) |
