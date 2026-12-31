@@ -7,6 +7,7 @@ import 'package:volenta_community_connect/models/user_role.dart';
 import 'package:volenta_community_connect/screens/edit_profile_screen.dart';
 import 'package:volenta_community_connect/screens/explore_opportunities_screen.dart';
 import 'package:volenta_community_connect/screens/login_screen.dart';
+import 'package:volenta_community_connect/screens/opportunity_detail_screen.dart';
 import 'package:volenta_community_connect/screens/profile_screen.dart';
 import 'package:volenta_community_connect/screens/register_screen.dart';
 import 'package:volenta_community_connect/screens/volunteer_dashboard_screen.dart';
@@ -396,6 +397,41 @@ void main() {
     await tester.tap(find.text('Apply Now'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Applied'), findsOneWidget);
+    expect(find.text('Application Status: Pending'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Cancel Application'),
+      150,
+      scrollable: find.descendant(
+        of: find.byType(OpportunityDetailScreen),
+        matching: find.byType(Scrollable),
+      ).first,
+    );
+    expect(find.text('Cancel Application'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Cancel Application'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Application Status: Cancelled'), findsOneWidget);
+    expect(find.text('Apply Now'), findsOneWidget);
+  });
+
+  testWidgets('MyActivities shows application statuses and restricts cancelling completed',
+      (tester) async {
+    await tester.pumpWidget(
+      VolentaApp(
+        authService: _FakeAuthService(),
+        home: const VolentaShell(initialTab: 2),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('My Applications'), findsOneWidget);
+    expect(find.text('Autumn Tree Planting Drive'), findsOneWidget);
+    expect(find.text('Completed'), findsOneWidget);
+    expect(find.text('Cancel'), findsNothing);
   });
 }

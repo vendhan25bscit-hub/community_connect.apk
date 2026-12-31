@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_constants.dart';
+import '../models/volunteer_application.dart';
 import '../providers/community_provider.dart';
 import '../widgets/category_icon.dart';
 import '../widgets/responsive_body.dart';
@@ -20,6 +21,7 @@ class OpportunityDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.watch<CommunityProvider>();
     final opportunity = provider.opportunityById(opportunityId);
+    final application = provider.applicationForOpportunity(opportunityId);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -227,24 +229,61 @@ class OpportunityDetailScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            FilledButton.icon(
-              onPressed: opportunity.isApplied
-                  ? null
-                  : () {
-                      provider.applyToOpportunity(opportunity.id);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Application submitted for ${opportunity.title}!'),
-                        ),
-                      );
-                    },
-              icon: Icon(
-                opportunity.isApplied
-                    ? Icons.check_circle_rounded
-                    : Icons.volunteer_activism_rounded,
+            if (application != null) ...[
+              Card(
+                child: ListTile(
+                  leading: Icon(
+                    Icons.assignment_turned_in_rounded,
+                    color: colorScheme.primary,
+                  ),
+                  title: Text(
+                    'Application Status: ${application.status.label}',
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  subtitle: Text('Submitted ${application.appliedAtLabel}'),
+                ),
               ),
-              label: Text(opportunity.isApplied ? 'Applied' : 'Apply Now'),
-            ),
+              const SizedBox(height: 12),
+            ],
+            if (application != null && application.status.canCancel)
+              OutlinedButton.icon(
+                onPressed: () {
+                  final cancelled = provider.cancelApplication(application.id);
+                  if (cancelled) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Application cancelled for ${opportunity.title}.'),
+                      ),
+                    );
+                  }
+                },
+                icon: const Icon(Icons.cancel_outlined),
+                label: const Text('Cancel Application'),
+              )
+            else
+              FilledButton.icon(
+                onPressed: application?.status == ApplicationStatus.completed
+                    ? null
+                    : () {
+                        provider.applyToOpportunity(opportunity.id);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content:
+                                Text('Application submitted for ${opportunity.title}!'),
+                          ),
+                        );
+                      },
+                icon: Icon(
+                  application?.status == ApplicationStatus.completed
+                      ? Icons.check_circle_rounded
+                      : Icons.volunteer_activism_rounded,
+                ),
+                label: Text(
+                  application?.status == ApplicationStatus.completed
+                      ? 'Completed'
+                      : 'Apply Now',
+                ),
+              ),
           ],
         ),
       ),
