@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/community_event.dart';
 import '../models/community_member.dart';
 import '../models/community_post.dart';
+import '../models/opportunity.dart';
 
 /// Handles seeded community data and local persistence via [SharedPreferences].
 class CommunityService {
@@ -117,6 +118,55 @@ class CommunityService {
         location: 'Maple Community Hall',
         volunteersJoined: 11,
         volunteersNeeded: 15,
+      ),
+    ];
+  }
+
+  List<Opportunity> getSeedOpportunities() {
+    return const <Opportunity>[
+      Opportunity(
+        id: 'opp-1',
+        title: 'Weekend Lakefront Cleanup',
+        imageLabel: 'Lakefront Restoration',
+        location: 'East Lakefront Park',
+        date: 'Sat, Jan 3 • 7:30 AM',
+        description:
+            'Help clear shoreline litter and sort recyclables with gloves and eco-sacks provided.',
+        category: 'Cleanups',
+        organization: 'Greenview Eco Circle',
+      ),
+      Opportunity(
+        id: 'opp-2',
+        title: 'After-School STEM & Reading',
+        imageLabel: 'Youth Learning Hub',
+        location: 'Cedar Street Library',
+        date: 'Sun, Jan 4 • 4:00 PM',
+        description:
+            'Mentor middle-school students in reading comprehension and foundational math.',
+        category: 'Education',
+        organization: 'Cedar Youth Hub',
+      ),
+      Opportunity(
+        id: 'opp-3',
+        title: 'Community Pantry Produce Drive',
+        imageLabel: 'Neighborhood Food Aid',
+        location: 'Maple Community Hall',
+        date: 'Wed, Jan 7 • 6:00 PM',
+        description:
+            'Pack and deliver fresh produce boxes to senior residents across Block C.',
+        category: 'Food Drive',
+        organization: 'Volenta Mutual Aid',
+      ),
+      Opportunity(
+        id: 'opp-4',
+        title: 'Senior Wellness & BP Camp',
+        imageLabel: 'Community Health Camp',
+        location: 'Civic Health Annex',
+        date: 'Sat, Jan 10 • 9:00 AM',
+        description:
+            'Assist nurses with check-in, hydration desks, and accessibility support for seniors.',
+        category: 'Health',
+        organization: 'Civic Health Network',
       ),
     ];
   }

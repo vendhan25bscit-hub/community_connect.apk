@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../models/community_event.dart';
 import '../models/community_member.dart';
 import '../models/community_post.dart';
+import '../models/opportunity.dart';
 import '../services/community_service.dart';
 
 /// Represents an in-app community notification item.
@@ -38,6 +39,7 @@ class CommunityProvider extends ChangeNotifier {
       : _service = service ?? CommunityService() {
     _posts = List<CommunityPost>.from(_service.getSeedPosts());
     _events = List<CommunityEvent>.from(_service.getSeedEvents());
+    _opportunities = List<Opportunity>.from(_service.getSeedOpportunities());
     _member = _service.getCurrentMember();
   }
 
@@ -47,6 +49,7 @@ class CommunityProvider extends ChangeNotifier {
   List<CommunityPost> _posts = <CommunityPost>[];
   final List<CommunityPost> _customPosts = <CommunityPost>[];
   List<CommunityEvent> _events = <CommunityEvent>[];
+  List<Opportunity> _opportunities = <Opportunity>[];
   final List<CommunityNotification> _notifications = <CommunityNotification>[
     const CommunityNotification(
       id: 'notif-1',
@@ -91,6 +94,28 @@ class CommunityProvider extends ChangeNotifier {
   }
 
   List<CommunityEvent> get events => List<CommunityEvent>.unmodifiable(_events);
+
+  List<Opportunity> get filteredOpportunities {
+    return _opportunities.where((opp) {
+      final matchesCategory =
+          _selectedCategory == 'All' || opp.category == _selectedCategory;
+      final query = _searchQuery.trim().toLowerCase();
+      final matchesQuery = query.isEmpty ||
+          opp.title.toLowerCase().contains(query) ||
+          opp.description.toLowerCase().contains(query) ||
+          opp.location.toLowerCase().contains(query) ||
+          opp.organization.toLowerCase().contains(query);
+      return matchesCategory && matchesQuery;
+    }).toList();
+  }
+
+  void toggleSaveOpportunity(String id) {
+    final index = _opportunities.indexWhere((opp) => opp.id == id);
+    if (index == -1) return;
+    final current = _opportunities[index];
+    _opportunities[index] = current.copyWith(isSaved: !current.isSaved);
+    notifyListeners();
+  }
 
   List<CommunityNotification> get notifications =>
       List<CommunityNotification>.unmodifiable(_notifications);
