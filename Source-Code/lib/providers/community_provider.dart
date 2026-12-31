@@ -6,6 +6,7 @@ import '../models/community_post.dart';
 import '../models/opportunity.dart';
 import '../models/volunteer_application.dart';
 import '../services/community_service.dart';
+import '../services/matching_service.dart';
 
 /// Represents an in-app community notification item.
 class CommunityNotification {
@@ -36,8 +37,11 @@ class CommunityNotification {
 
 /// State container for Volenta community feed, events, notifications, and member actions.
 class CommunityProvider extends ChangeNotifier {
-  CommunityProvider({CommunityService? service})
-      : _service = service ?? CommunityService() {
+  CommunityProvider({
+    CommunityService? service,
+    MatchingService? matchingService,
+  })  : _service = service ?? CommunityService(),
+        _matchingService = matchingService ?? const MatchingService() {
     _posts = List<CommunityPost>.from(_service.getSeedPosts());
     _events = List<CommunityEvent>.from(_service.getSeedEvents());
     _opportunities = List<Opportunity>.from(_service.getSeedOpportunities());
@@ -45,6 +49,7 @@ class CommunityProvider extends ChangeNotifier {
   }
 
   final CommunityService _service;
+  final MatchingService _matchingService;
 
   late CommunityMember _member;
   List<CommunityPost> _posts = <CommunityPost>[];
@@ -150,6 +155,12 @@ class CommunityProvider extends ChangeNotifier {
 
   List<Opportunity> get allOpportunities =>
       List<Opportunity>.unmodifiable(_opportunities);
+
+  List<OpportunityMatch> get matchedOpportunities =>
+      _matchingService.matchOpportunities(
+        member: _member,
+        opportunities: _opportunities,
+      );
 
   List<VolunteerApplication> get applications =>
       List<VolunteerApplication>.unmodifiable(_applications);
