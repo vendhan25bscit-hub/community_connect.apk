@@ -6,7 +6,7 @@ import 'models/user_role.dart';
 import 'providers/auth_provider.dart';
 import 'providers/community_provider.dart';
 import 'routes/app_routes.dart';
-import 'screens/home_feed_screen.dart';
+import 'screens/explore_opportunities_screen.dart';
 import 'screens/my_activities_screen.dart';
 import 'screens/notifications_screen.dart';
 import 'screens/profile_screen.dart';
@@ -81,7 +81,7 @@ class _VolentaShellState extends State<VolentaShell> {
 
     final pages = <Widget>[
       homeScreen,
-      const HomeFeedScreen(key: ValueKey<int>(1)),
+      const ExploreOpportunitiesScreen(key: ValueKey<int>(1)),
       const MyActivitiesScreen(key: ValueKey<int>(2)),
       const NotificationsScreen(key: ValueKey<int>(3)),
       const ProfileScreen(key: ValueKey<int>(4)),

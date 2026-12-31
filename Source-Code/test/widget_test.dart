@@ -308,7 +308,12 @@ void main() {
 
     await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
+    expect(find.text('Explore Opportunities'), findsOneWidget);
     expect(find.text('Weekend Lakefront Cleanup'), findsOneWidget);
+    expect(find.text('Lakefront Restoration'), findsOneWidget);
+    expect(find.text('Greenview Eco Circle'), findsOneWidget);
+    expect(find.text('East Lakefront Park'), findsOneWidget);
+    expect(find.text('Sat, Jan 3 • 7:30 AM'), findsOneWidget);
 
     await tester.tap(find.text('My Activities'));
     await tester.pumpAndSettle();
