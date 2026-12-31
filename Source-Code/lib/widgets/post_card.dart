@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_constants.dart';
 import '../models/community_post.dart';
+import 'category_icon.dart';
 
-/// Card displaying a neighborhood update or mutual-aid post.
+/// Rounded card displaying a neighborhood update with animated like feedback.
 class PostCard extends StatelessWidget {
   const PostCard({
     super.key,
@@ -19,28 +21,29 @@ class PostCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 CircleAvatar(
-                  backgroundColor: colorScheme.primaryContainer,
-                  foregroundColor: colorScheme.onPrimaryContainer,
-                  child: Text(post.authorName.characters.first.toUpperCase()),
+                  radius: 21,
+                  backgroundColor: colorScheme.primary.withValues(alpha: 0.12),
+                  foregroundColor: colorScheme.primary,
+                  child: Text(
+                    post.authorName.characters.first.toUpperCase(),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        post.authorName,
-                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                      ),
+                      Text(post.authorName, style: theme.textTheme.titleSmall),
                       Text(
                         '${post.authorRole} • ${post.timeAgo}',
                         style: theme.textTheme.bodySmall?.copyWith(
@@ -51,38 +54,38 @@ class PostCard extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: colorScheme.secondaryContainer,
+                    color: colorScheme.primary.withValues(alpha: 0.10),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Text(
-                    post.category,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colorScheme.onSecondaryContainer,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(categoryIconFor(post.category), size: 14, color: colorScheme.primary),
+                      const SizedBox(width: 5),
+                      Text(
+                        post.category,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colorScheme.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            Text(
-              post.title,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-            ),
+            const SizedBox(height: 14),
+            Text(post.title, style: theme.textTheme.titleMedium),
             const SizedBox(height: 6),
-            Text(
-              post.description,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: 12),
+            Text(post.description, style: theme.textTheme.bodyMedium),
+            const SizedBox(height: 14),
+            const Divider(height: 1),
+            const SizedBox(height: 8),
             Row(
               children: [
-                Icon(Icons.location_on_outlined, size: 16, color: colorScheme.primary),
+                Icon(Icons.location_on_rounded, size: 16, color: colorScheme.primary),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
@@ -94,17 +97,43 @@ class PostCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                TextButton.icon(
-                  onPressed: onToggleLike,
-                  icon: Icon(
-                    post.isLiked ? Icons.favorite : Icons.favorite_border,
-                    size: 18,
-                    color: post.isLiked ? colorScheme.secondary : colorScheme.onSurfaceVariant,
+                InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: onToggleLike,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    child: Row(
+                      children: [
+                        AnimatedScale(
+                          scale: post.isLiked ? 1.15 : 1.0,
+                          duration: AppConstants.animDuration,
+                          curve: Curves.easeOutBack,
+                          child: Icon(
+                            post.isLiked
+                                ? Icons.thumb_up_alt_rounded
+                                : Icons.thumb_up_alt_outlined,
+                            size: 18,
+                            color: post.isLiked
+                                ? colorScheme.primary
+                                : colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          '${post.likesCount}',
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: post.isLiked
+                                ? colorScheme.primary
+                                : colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  label: Text('${post.likesCount}'),
                 ),
-                const SizedBox(width: 4),
-                Icon(Icons.chat_bubble_outline, size: 16, color: colorScheme.onSurfaceVariant),
+                const SizedBox(width: 6),
+                Icon(Icons.chat_bubble_outline_rounded,
+                    size: 17, color: colorScheme.onSurfaceVariant),
                 const SizedBox(width: 4),
                 Text(
                   '${post.commentsCount}',

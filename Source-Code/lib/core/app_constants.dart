@@ -14,5 +14,7 @@ abstract final class AppConstants {
   ];
 
   static const double pagePadding = 16.0;
-  static const double cardRadius = 20.0;
+  static const double maxContentWidth = 720.0;
+  static const double cardRadius = 22.0;
+  static const Duration animDuration = Duration(milliseconds: 250);
 }

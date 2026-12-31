@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Horizontal scrollable filter bar for community post categories.
+import '../core/app_constants.dart';
+import 'category_icon.dart';
+
+/// Horizontal scrollable filter bar with animated blue-and-white category pills.
 class CategoryChipBar extends StatelessWidget {
   const CategoryChipBar({
     super.key,
@@ -15,8 +18,10 @@ class CategoryChipBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return SizedBox(
-      height: 44,
+      height: 46,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -25,10 +30,54 @@ class CategoryChipBar extends StatelessWidget {
         itemBuilder: (context, index) {
           final category = categories[index];
           final isSelected = category == selectedCategory;
-          return FilterChip(
-            label: Text(category),
-            selected: isSelected,
-            onSelected: (_) => onSelected(category),
+
+          return AnimatedContainer(
+            duration: AppConstants.animDuration,
+            curve: Curves.easeOutCubic,
+            decoration: BoxDecoration(
+              color: isSelected ? colorScheme.primary : colorScheme.surface,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: isSelected
+                    ? colorScheme.primary
+                    : colorScheme.outlineVariant.withValues(alpha: 0.6),
+              ),
+              boxShadow: isSelected
+                  ? <BoxShadow>[
+                      BoxShadow(
+                        color: colorScheme.primary.withValues(alpha: 0.22),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]
+                  : const <BoxShadow>[],
+            ),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(24),
+              onTap: () => onSelected(category),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      categoryIconFor(category),
+                      size: 16,
+                      color: isSelected ? colorScheme.onPrimary : colorScheme.primary,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      category,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: isSelected ? colorScheme.onPrimary : colorScheme.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           );
         },
       ),
