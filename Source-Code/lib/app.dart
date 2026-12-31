@@ -2,13 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/app_constants.dart';
+import 'models/user_role.dart';
 import 'providers/auth_provider.dart';
 import 'providers/community_provider.dart';
 import 'routes/app_routes.dart';
-import 'screens/events_screen.dart';
 import 'screens/home_feed_screen.dart';
+import 'screens/my_activities_screen.dart';
+import 'screens/notifications_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/role_dashboards.dart';
 import 'screens/splash_screen.dart';
+import 'screens/volunteer_dashboard_screen.dart';
 import 'services/auth_service.dart';
 import 'theme/app_theme.dart';
 
@@ -50,7 +54,7 @@ class VolentaApp extends StatelessWidget {
   }
 }
 
-/// Main bottom-navigation shell hosting Feed, Events, and Profile screens.
+/// Main 5-tab bottom-navigation shell: Home, Explore, My Activities, Notifications, Profile.
 class VolentaShell extends StatefulWidget {
   const VolentaShell({
     super.key,
@@ -66,36 +70,63 @@ class VolentaShell extends StatefulWidget {
 class _VolentaShellState extends State<VolentaShell> {
   late int _selectedIndex = widget.initialTab;
 
-  static const List<Widget> _pages = <Widget>[
-    HomeFeedScreen(key: ValueKey<int>(0)),
-    EventsScreen(key: ValueKey<int>(1)),
-    ProfileScreen(key: ValueKey<int>(2)),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    final unreadCount = context.watch<CommunityProvider>().unreadNotificationsCount;
+
+    final homeScreen = auth.role == UserRole.volunteer
+        ? const VolunteerDashboardScreen(key: ValueKey<int>(0))
+        : RoleDashboardScreen(key: const ValueKey<int>(0), targetRole: auth.role);
+
+    final pages = <Widget>[
+      homeScreen,
+      const HomeFeedScreen(key: ValueKey<int>(1)),
+      const MyActivitiesScreen(key: ValueKey<int>(2)),
+      const NotificationsScreen(key: ValueKey<int>(3)),
+      const ProfileScreen(key: ValueKey<int>(4)),
+    ];
+
     return Scaffold(
       body: AnimatedSwitcher(
         duration: AppConstants.animDuration,
         switchInCurve: Curves.easeOutCubic,
         switchOutCurve: Curves.easeInCubic,
-        child: _pages[_selectedIndex],
+        child: pages[_selectedIndex],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-        destinations: const <NavigationDestination>[
-          NavigationDestination(
+        destinations: <NavigationDestination>[
+          const NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home_rounded),
-            label: 'Feed',
+            label: 'Home',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.explore_outlined),
+            selectedIcon: Icon(Icons.explore_rounded),
+            label: 'Explore',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.event_note_outlined),
+            selectedIcon: Icon(Icons.event_note_rounded),
+            label: 'My Activities',
           ),
           NavigationDestination(
-            icon: Icon(Icons.event_outlined),
-            selectedIcon: Icon(Icons.event_rounded),
-            label: 'Events',
+            icon: Badge(
+              isLabelVisible: unreadCount > 0,
+              label: Text('$unreadCount'),
+              child: const Icon(Icons.notifications_outlined),
+            ),
+            selectedIcon: Badge(
+              isLabelVisible: unreadCount > 0,
+              label: Text('$unreadCount'),
+              child: const Icon(Icons.notifications_rounded),
+            ),
+            label: 'Notifications',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.person_outline_rounded),
             selectedIcon: Icon(Icons.person_rounded),
             label: 'Profile',

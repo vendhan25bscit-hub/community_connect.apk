@@ -155,7 +155,7 @@ void main() {
     await tester.tap(find.text('Open Community Feed'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Feed'), findsOneWidget);
+    expect(find.text('Explore'), findsOneWidget);
     expect(find.text('New Post'), findsNothing);
   });
 
@@ -288,5 +288,41 @@ void main() {
     await tester.scrollUntilVisible(find.text('Upcoming Events'), 200);
     expect(find.text('Upcoming Events'), findsOneWidget);
     expect(find.text('Lakefront Trail & Shore Cleanup'), findsOneWidget);
+  });
+
+  testWidgets('Bottom navigation switches cleanly across all 5 functional tabs',
+      (tester) async {
+    await tester.pumpWidget(
+      VolentaApp(
+        authService: _FakeAuthService(),
+        home: const VolentaShell(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Explore'), findsOneWidget);
+    expect(find.text('My Activities'), findsOneWidget);
+    expect(find.text('Notifications'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
+
+    await tester.tap(find.text('Explore'));
+    await tester.pumpAndSettle();
+    expect(find.text('Weekend Lakefront Cleanup'), findsOneWidget);
+
+    await tester.tap(find.text('My Activities'));
+    await tester.pumpAndSettle();
+    expect(find.text('All Volunteer Opportunities'), findsOneWidget);
+
+    await tester.tap(find.text('Notifications'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lakefront Cleanup Reminder'), findsOneWidget);
+    await tester.tap(find.text('Mark all read'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mark all read'), findsNothing);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('My Profile'), findsOneWidget);
   });
 }

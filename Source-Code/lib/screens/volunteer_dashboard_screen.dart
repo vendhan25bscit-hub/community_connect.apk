@@ -56,7 +56,7 @@ class VolunteerDashboardScreen extends StatelessWidget {
             onPressed: () => Navigator.pushReplacement(
               context,
               MaterialPageRoute<void>(
-                builder: (_) => const VolentaShell(initialTab: 2),
+                builder: (_) => const VolentaShell(initialTab: 4),
               ),
             ),
             icon: Icon(Icons.person_rounded, color: colorScheme.primary),
@@ -129,7 +129,12 @@ class VolunteerDashboardScreen extends StatelessWidget {
                 _QuickActionTile(
                   icon: Icons.home_rounded,
                   label: 'Community Feed',
-                  onTap: () => Navigator.pushReplacementNamed(context, AppRoutes.shell),
+                  onTap: () => Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const VolentaShell(initialTab: 1),
+                    ),
+                  ),
                 ),
                 RoleGuard(
                   permission: AppPermission.createPost,
@@ -145,7 +150,7 @@ class VolunteerDashboardScreen extends StatelessWidget {
                   onTap: () => Navigator.pushReplacement(
                     context,
                     MaterialPageRoute<void>(
-                      builder: (_) => const VolentaShell(initialTab: 1),
+                      builder: (_) => const VolentaShell(initialTab: 2),
                     ),
                   ),
                 ),
