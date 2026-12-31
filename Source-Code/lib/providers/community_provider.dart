@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
 
+import '../models/chat_message.dart';
 import '../models/community_event.dart';
 import '../models/community_member.dart';
 import '../models/community_notification.dart';
 import '../models/community_post.dart';
 import '../models/opportunity.dart';
+import '../models/user_role.dart';
 import '../models/volunteer_application.dart';
 import '../services/community_service.dart';
 import '../services/matching_service.dart';
@@ -90,6 +92,59 @@ class CommunityProvider extends ChangeNotifier {
       isRead: true,
     ),
   ];
+
+  final List<ChatThread> _chatThreads = <ChatThread>[
+    const ChatThread(
+      id: 'thread-1',
+      organizerName: 'Meera Nair',
+      organization: 'Greenview Eco Circle',
+      opportunityTitle: 'Weekend Lakefront Cleanup',
+      isAuthorizedNgo: true,
+      messages: <ChatMessage>[
+        ChatMessage(
+          id: 'msg-1',
+          senderName: 'Meera Nair',
+          senderRole: UserRole.ngo,
+          text: 'Hi! Thanks for signing up for the Lakefront Cleanup this Saturday.',
+          timestampLabel: '09:30 AM',
+          isFromCurrentUser: false,
+        ),
+        ChatMessage(
+          id: 'msg-2',
+          senderName: 'Aarav Sharma',
+          senderRole: UserRole.volunteer,
+          text: 'Happy to help! Should we bring our own reusable gloves?',
+          timestampLabel: '09:34 AM',
+          isFromCurrentUser: true,
+        ),
+        ChatMessage(
+          id: 'msg-3',
+          senderName: 'Meera Nair',
+          senderRole: UserRole.ngo,
+          text: 'Gloves and sacks will be at the East Gate dock by 7:15 AM.',
+          timestampLabel: '09:36 AM',
+          isFromCurrentUser: false,
+        ),
+      ],
+    ),
+    const ChatThread(
+      id: 'thread-2',
+      organizerName: 'Rohan Patel',
+      organization: 'Cedar Youth Hub',
+      opportunityTitle: 'After-School STEM & Reading',
+      isAuthorizedNgo: true,
+      messages: <ChatMessage>[
+        ChatMessage(
+          id: 'msg-4',
+          senderName: 'Rohan Patel',
+          senderRole: UserRole.ngo,
+          text: 'Welcome to the STEM & Reading mentor group for Sunday.',
+          timestampLabel: 'Yesterday',
+          isFromCurrentUser: false,
+        ),
+      ],
+    ),
+  ];
   String _selectedCategory = 'All';
   String _selectedDateFilter = 'All Dates';
   String _selectedSkillFilter = 'All Skills';
@@ -145,6 +200,50 @@ class CommunityProvider extends ChangeNotifier {
 
   List<CommunityEvent> get localVolunteeringEvents =>
       _events.where((e) => !e.isEnvironmental).toList();
+
+  List<ChatThread> get chatThreads =>
+      List<ChatThread>.unmodifiable(_chatThreads);
+
+  ChatThread? chatThreadById(String id) {
+    for (final thread in _chatThreads) {
+      if (thread.id == id) return thread;
+    }
+    return null;
+  }
+
+  void sendChatMessage({
+    required String threadId,
+    required String text,
+    required String senderName,
+    required UserRole senderRole,
+  }) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return;
+
+    final index = _chatThreads.indexWhere((t) => t.id == threadId);
+    if (index == -1) return;
+
+    final now = DateTime.now();
+    final hour12 = now.hour % 12 == 0 ? 12 : now.hour % 12;
+    final minute = now.minute.toString().padLeft(2, '0');
+    final period = now.hour >= 12 ? 'PM' : 'AM';
+    final timestamp = '$hour12:$minute $period';
+
+    final updatedMessages = <ChatMessage>[
+      ..._chatThreads[index].messages,
+      ChatMessage(
+        id: 'msg-${now.microsecondsSinceEpoch}',
+        senderName: senderName,
+        senderRole: senderRole,
+        text: trimmed,
+        timestampLabel: timestamp,
+        isFromCurrentUser: true,
+      ),
+    ];
+
+    _chatThreads[index] = _chatThreads[index].copyWith(messages: updatedMessages);
+    notifyListeners();
+  }
 
   List<Opportunity> get allOpportunities =>
       List<Opportunity>.unmodifiable(_opportunities);
