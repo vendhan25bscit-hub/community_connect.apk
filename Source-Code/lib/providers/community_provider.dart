@@ -4,6 +4,7 @@ import '../models/community_event.dart';
 import '../models/community_member.dart';
 import '../models/community_post.dart';
 import '../models/opportunity.dart';
+import '../models/volunteer_application.dart';
 import '../services/community_service.dart';
 
 /// Represents an in-app community notification item.
@@ -50,6 +51,18 @@ class CommunityProvider extends ChangeNotifier {
   final List<CommunityPost> _customPosts = <CommunityPost>[];
   List<CommunityEvent> _events = <CommunityEvent>[];
   List<Opportunity> _opportunities = <Opportunity>[];
+  final List<VolunteerApplication> _applications = <VolunteerApplication>[
+    const VolunteerApplication(
+      id: 'app-seed-1',
+      opportunityId: 'past-1',
+      opportunityTitle: 'Autumn Tree Planting Drive',
+      organization: 'Greenview Eco Circle',
+      date: 'Sun, Dec 14 • 8:00 AM',
+      location: 'North Ridge Park',
+      status: ApplicationStatus.completed,
+      appliedAtLabel: '2w ago',
+    ),
+  ];
   final List<CommunityNotification> _notifications = <CommunityNotification>[
     const CommunityNotification(
       id: 'notif-1',
@@ -121,6 +134,9 @@ class CommunityProvider extends ChangeNotifier {
 
   List<CommunityEvent> get events => List<CommunityEvent>.unmodifiable(_events);
 
+  List<VolunteerApplication> get applications =>
+      List<VolunteerApplication>.unmodifiable(_applications);
+
   List<Opportunity> get filteredOpportunities {
     return _opportunities.where((opp) {
       final matchesCategory =
@@ -175,12 +191,67 @@ class CommunityProvider extends ChangeNotifier {
     return null;
   }
 
+  VolunteerApplication? applicationForOpportunity(String opportunityId) {
+    for (final app in _applications) {
+      if (app.opportunityId == opportunityId) return app;
+    }
+    return null;
+  }
+
   void applyToOpportunity(String id) {
     final index = _opportunities.indexWhere((opp) => opp.id == id);
-    if (index == -1 || _opportunities[index].isApplied) return;
-    _opportunities[index] = _opportunities[index].copyWith(isApplied: true);
+    if (index == -1) return;
+
+    final opp = _opportunities[index];
+    final existingIndex =
+        _applications.indexWhere((app) => app.opportunityId == id);
+    if (existingIndex != -1 &&
+        _applications[existingIndex].status != ApplicationStatus.cancelled) {
+      return;
+    }
+
+    _opportunities[index] = opp.copyWith(isApplied: true);
+    final newApp = VolunteerApplication(
+      id: 'app-${DateTime.now().millisecondsSinceEpoch}',
+      opportunityId: opp.id,
+      opportunityTitle: opp.title,
+      organization: opp.organization,
+      date: opp.date,
+      location: opp.location,
+      status: ApplicationStatus.pending,
+      appliedAtLabel: 'Just now',
+    );
+
+    if (existingIndex != -1) {
+      _applications[existingIndex] = newApp;
+    } else {
+      _applications.insert(0, newApp);
+    }
+
     _member = _member.copyWith(eventsAttended: _member.eventsAttended + 1);
     notifyListeners();
+  }
+
+  bool cancelApplication(String applicationId) {
+    final appIndex = _applications.indexWhere((a) => a.id == applicationId);
+    if (appIndex == -1) return false;
+
+    final current = _applications[appIndex];
+    if (!current.status.canCancel) return false;
+
+    _applications[appIndex] = current.copyWith(status: ApplicationStatus.cancelled);
+
+    final oppIndex =
+        _opportunities.indexWhere((o) => o.id == current.opportunityId);
+    if (oppIndex != -1) {
+      _opportunities[oppIndex] = _opportunities[oppIndex].copyWith(isApplied: false);
+    }
+
+    if (_member.eventsAttended > 0) {
+      _member = _member.copyWith(eventsAttended: _member.eventsAttended - 1);
+    }
+    notifyListeners();
+    return true;
   }
 
   List<CommunityNotification> get notifications =>
