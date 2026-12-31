@@ -46,8 +46,13 @@ class CommunityProvider extends ChangeNotifier {
 
   int get joinedEventsCount => _events.where((e) => e.isJoined).length;
 
-  /// Hydrates persisted likes, RSVPs, and user-created posts.
+  /// Hydrates persisted likes, RSVPs, profile, and user-created posts.
   Future<void> loadSavedState() async {
+    final savedMember = await _service.loadMemberProfile();
+    if (savedMember != null) {
+      _member = savedMember;
+    }
+
     final custom = await _service.loadCustomPosts();
     final likedIds = await _service.loadLikedPostIds();
     final joinedIds = await _service.loadJoinedEventIds();
@@ -154,5 +159,27 @@ class CommunityProvider extends ChangeNotifier {
 
     final joinedIds = _events.where((e) => e.isJoined).map((e) => e.id).toSet();
     await _service.saveJoinedEventIds(joinedIds);
+  }
+
+  Future<void> updateMemberProfile({
+    required String name,
+    required String email,
+    required String phone,
+    required String neighborhood,
+    required String photoPreset,
+    required List<String> skills,
+    required List<String> interests,
+  }) async {
+    _member = _member.copyWith(
+      name: name.trim(),
+      email: email.trim(),
+      phone: phone.trim(),
+      neighborhood: neighborhood.trim(),
+      photoPreset: photoPreset,
+      skills: skills,
+      interests: interests,
+    );
+    notifyListeners();
+    await _service.saveMemberProfile(_member);
   }
 }

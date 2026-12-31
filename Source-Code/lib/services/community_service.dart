@@ -11,12 +11,18 @@ class CommunityService {
   static const String _postsKey = 'volenta_custom_posts';
   static const String _likedIdsKey = 'volenta_liked_post_ids';
   static const String _joinedEventIdsKey = 'volenta_joined_event_ids';
+  static const String _memberProfileKey = 'volenta_member_profile';
 
   CommunityMember getCurrentMember() {
     return const CommunityMember(
       name: 'Aarav Sharma',
       role: 'Neighborhood Coordinator',
       neighborhood: 'Greenview District',
+      email: 'aarav.sharma@volenta.org',
+      phone: '+91 98765 43210',
+      photoPreset: 'cobalt',
+      skills: <String>['First Aid', 'Event Coordination', 'Tutoring'],
+      interests: <String>['Cleanups', 'Education', 'Food Drive'],
       hoursVolunteered: 24,
       eventsAttended: 6,
       postsShared: 3,
@@ -166,6 +172,24 @@ class CommunityService {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setStringList(_joinedEventIdsKey, ids.toList());
+    } catch (_) {}
+  }
+
+  Future<CommunityMember?> loadMemberProfile() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_memberProfileKey);
+      if (raw == null || raw.isEmpty) return null;
+      return CommunityMember.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveMemberProfile(CommunityMember member) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_memberProfileKey, jsonEncode(member.toJson()));
     } catch (_) {}
   }
 }
