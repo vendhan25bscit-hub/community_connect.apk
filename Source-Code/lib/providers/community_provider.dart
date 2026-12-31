@@ -10,6 +10,7 @@ import '../models/opportunity.dart';
 import '../models/user_role.dart';
 import '../models/volunteer_application.dart';
 import '../services/community_service.dart';
+import '../services/firestore_service.dart';
 import '../services/matching_service.dart';
 
 /// State container for Volenta community feed, events, notifications, and member actions.
@@ -17,8 +18,10 @@ class CommunityProvider extends ChangeNotifier {
   CommunityProvider({
     CommunityService? service,
     MatchingService? matchingService,
+    FirestoreService? firestoreService,
   })  : _service = service ?? CommunityService(),
-        _matchingService = matchingService ?? const MatchingService() {
+        _matchingService = matchingService ?? const MatchingService(),
+        _firestore = firestoreService ?? FirestoreService() {
     _posts = List<CommunityPost>.from(_service.getSeedPosts());
     _events = List<CommunityEvent>.from(_service.getSeedEvents());
     _opportunities = List<Opportunity>.from(_service.getSeedOpportunities());
@@ -27,6 +30,7 @@ class CommunityProvider extends ChangeNotifier {
 
   final CommunityService _service;
   final MatchingService _matchingService;
+  final FirestoreService _firestore;
 
   late CommunityMember _member;
   List<CommunityPost> _posts = <CommunityPost>[];
@@ -275,17 +279,20 @@ class CommunityProvider extends ChangeNotifier {
   void toggleUserActive(String id) {
     final index = _managedUsers.indexWhere((u) => u.id == id);
     if (index == -1) return;
-    _managedUsers[index] =
-        _managedUsers[index].copyWith(isActive: !_managedUsers[index].isActive);
+    final nextActive = !_managedUsers[index].isActive;
+    _managedUsers[index] = _managedUsers[index].copyWith(isActive: nextActive);
     notifyListeners();
+    _firestore.updateUserStatus(id, nextActive);
   }
 
   void toggleNgoVerified(String id) {
     final index = _managedNgos.indexWhere((n) => n.id == id);
     if (index == -1) return;
+    final nextVerified = !_managedNgos[index].isVerified;
     _managedNgos[index] =
-        _managedNgos[index].copyWith(isVerified: !_managedNgos[index].isVerified);
+        _managedNgos[index].copyWith(isVerified: nextVerified);
     notifyListeners();
+    _firestore.updateNgoVerification(id, nextVerified);
   }
 
   void resolveReport(String id) {
@@ -339,6 +346,7 @@ class CommunityProvider extends ChangeNotifier {
 
     _chatThreads[index] = _chatThreads[index].copyWith(messages: updatedMessages);
     notifyListeners();
+    _firestore.sendMessage(threadId: threadId, message: updatedMessages.last);
   }
 
   List<Opportunity> get allOpportunities =>
@@ -452,6 +460,7 @@ class CommunityProvider extends ChangeNotifier {
       opportunityId: opp.id,
     );
     notifyListeners();
+    _firestore.createApplication(newApp);
   }
 
   bool cancelApplication(String applicationId) {
@@ -473,6 +482,7 @@ class CommunityProvider extends ChangeNotifier {
       _member = _member.copyWith(eventsAttended: _member.eventsAttended - 1);
     }
     notifyListeners();
+    _firestore.updateApplicationStatus(applicationId, ApplicationStatus.cancelled);
     return true;
   }
 
@@ -510,6 +520,7 @@ class CommunityProvider extends ChangeNotifier {
       opportunityId: newOpp.id,
     );
     notifyListeners();
+    _firestore.createOpportunity(newOpp);
   }
 
   void updateOpportunity({
@@ -526,7 +537,7 @@ class CommunityProvider extends ChangeNotifier {
     final index = _opportunities.indexWhere((opp) => opp.id == id);
     if (index == -1) return;
     final current = _opportunities[index];
-    _opportunities[index] = Opportunity(
+    final updated = Opportunity(
       id: current.id,
       title: title.trim(),
       imageLabel: current.imageLabel,
@@ -543,13 +554,16 @@ class CommunityProvider extends ChangeNotifier {
       isSaved: current.isSaved,
       isApplied: current.isApplied,
     );
+    _opportunities[index] = updated;
     notifyListeners();
+    _firestore.updateOpportunity(updated);
   }
 
   void deleteOpportunity(String id) {
     _opportunities.removeWhere((opp) => opp.id == id);
     _applications.removeWhere((app) => app.opportunityId == id);
     notifyListeners();
+    _firestore.deleteOpportunity(id);
   }
 
   void updateApplicationStatus(String applicationId, ApplicationStatus status) {
@@ -564,6 +578,7 @@ class CommunityProvider extends ChangeNotifier {
       opportunityId: app.opportunityId,
     );
     notifyListeners();
+    _firestore.updateApplicationStatus(applicationId, status);
   }
 
   void _addNotification({
@@ -572,17 +587,16 @@ class CommunityProvider extends ChangeNotifier {
     required NotificationType type,
     String? opportunityId,
   }) {
-    _notifications.insert(
-      0,
-      CommunityNotification(
-        id: 'notif-${DateTime.now().microsecondsSinceEpoch}',
-        title: title,
-        body: body,
-        timeAgo: 'Just now',
-        type: type,
-        opportunityId: opportunityId,
-      ),
+    final notif = CommunityNotification(
+      id: 'notif-${DateTime.now().microsecondsSinceEpoch}',
+      title: title,
+      body: body,
+      timeAgo: 'Just now',
+      type: type,
+      opportunityId: opportunityId,
     );
+    _notifications.insert(0, notif);
+    _firestore.createNotification(notif);
   }
 
   List<CommunityNotification> get notifications =>
@@ -598,6 +612,7 @@ class CommunityProvider extends ChangeNotifier {
     if (index == -1 || _notifications[index].isRead) return;
     _notifications[index] = _notifications[index].copyWith(isRead: true);
     notifyListeners();
+    _firestore.markNotificationRead(id);
   }
 
   void markAllNotificationsRead() {
@@ -746,5 +761,6 @@ class CommunityProvider extends ChangeNotifier {
     );
     notifyListeners();
     await _service.saveMemberProfile(_member);
+    await _firestore.upsertUserProfile('current-user', _member);
   }
 }

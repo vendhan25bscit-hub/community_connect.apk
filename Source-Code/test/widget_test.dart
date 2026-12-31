@@ -3,9 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:volenta_community_connect/app.dart';
+import 'package:volenta_community_connect/models/chat_message.dart';
 import 'package:volenta_community_connect/models/community_member.dart';
+import 'package:volenta_community_connect/models/community_notification.dart';
 import 'package:volenta_community_connect/models/opportunity.dart';
 import 'package:volenta_community_connect/models/user_role.dart';
+import 'package:volenta_community_connect/models/volunteer_application.dart';
+import 'package:volenta_community_connect/providers/community_provider.dart';
+import 'package:volenta_community_connect/services/firestore_service.dart';
 import 'package:volenta_community_connect/services/matching_service.dart';
 import 'package:volenta_community_connect/screens/chat_screen.dart';
 import 'package:volenta_community_connect/screens/edit_profile_screen.dart';
@@ -664,4 +669,91 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Resolve'), findsNothing);
   });
+
+  test('CommunityProvider delegates CRUD across all 6 Firestore collections', () async {
+    final fakeDb = _RecordingFirestoreService();
+    final provider = CommunityProvider(firestoreService: fakeDb);
+
+    await provider.updateMemberProfile(
+      name: 'Aarav',
+      email: 'aarav@volenta.org',
+      phone: '9999999999',
+      neighborhood: 'Greenview',
+      photoPreset: 'cobalt',
+      skills: const <String>['First Aid'],
+      interests: const <String>['Cleanups'],
+    );
+    provider.toggleNgoVerified('ngo-2');
+    provider.createOpportunity(
+      title: 'Park Drive',
+      location: 'Central Park',
+      date: 'Sun',
+      dateBucket: 'This Weekend',
+      description: 'Clean up park.',
+      category: 'Cleanups',
+      organization: 'Eco Circle',
+      requiredSkills: const <String>['Teamwork'],
+    );
+    final createdOppId = provider.allOpportunities.first.id;
+    provider.applyToOpportunity(createdOppId);
+    provider.sendChatMessage(
+      threadId: 'thread-1',
+      text: 'Hello NGO',
+      senderName: 'Aarav',
+      senderRole: UserRole.volunteer,
+    );
+    provider.deleteOpportunity(createdOppId);
+
+    expect(fakeDb.recordedOps, containsAll(<String>[
+      'users:upsert',
+      'ngos:verify',
+      'opportunities:create',
+      'notifications:create',
+      'applications:create',
+      'messages:send',
+      'opportunities:delete',
+    ]));
+  });
+}
+
+class _RecordingFirestoreService extends FirestoreService {
+  final List<String> recordedOps = <String>[];
+
+  @override
+  Future<void> upsertUserProfile(String userId, CommunityMember member) async {
+    recordedOps.add('users:upsert');
+  }
+
+  @override
+  Future<void> updateNgoVerification(String ngoId, bool isVerified) async {
+    recordedOps.add('ngos:verify');
+  }
+
+  @override
+  Future<void> createOpportunity(Opportunity opportunity) async {
+    recordedOps.add('opportunities:create');
+  }
+
+  @override
+  Future<void> deleteOpportunity(String opportunityId) async {
+    recordedOps.add('opportunities:delete');
+  }
+
+  @override
+  Future<void> createApplication(VolunteerApplication application) async {
+    recordedOps.add('applications:create');
+  }
+
+  @override
+  Future<void> createNotification(CommunityNotification notification) async {
+    recordedOps.add('notifications:create');
+  }
+
+  @override
+  Future<void> sendMessage({
+    required String threadId,
+    required ChatMessage message,
+  }) async {
+    recordedOps.add('messages:send');
+  }
 }
