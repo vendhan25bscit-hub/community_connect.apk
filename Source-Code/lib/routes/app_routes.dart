@@ -1,16 +1,27 @@
 import 'package:flutter/material.dart';
 
 import '../app.dart';
+import '../models/user_role.dart';
 import '../screens/create_post_screen.dart';
+import '../screens/login_screen.dart';
 import '../screens/onboarding_screen.dart';
+import '../screens/register_screen.dart';
+import '../screens/role_dashboards.dart';
 import '../screens/splash_screen.dart';
 
-/// Named route definitions for Volenta navigation.
+/// Named route definitions for Volenta navigation, including role dashboards.
 abstract final class AppRoutes {
   static const String splash = '/';
   static const String onboarding = '/onboarding';
+  static const String login = '/login';
+  static const String register = '/register';
   static const String shell = '/home';
   static const String createPost = '/create-post';
+
+  static const String volunteerDashboard = '/dashboard/volunteer';
+  static const String studentDashboard = '/dashboard/student';
+  static const String ngoDashboard = '/dashboard/ngo';
+  static const String adminDashboard = '/dashboard/admin';
 
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -24,6 +35,16 @@ abstract final class AppRoutes {
           builder: (_) => const OnboardingScreen(),
           settings: settings,
         );
+      case login:
+        return MaterialPageRoute<void>(
+          builder: (_) => const LoginScreen(),
+          settings: settings,
+        );
+      case register:
+        return MaterialPageRoute<void>(
+          builder: (_) => const RegisterScreen(),
+          settings: settings,
+        );
       case shell:
         return MaterialPageRoute<void>(
           builder: (_) => const VolentaShell(),
@@ -32,6 +53,26 @@ abstract final class AppRoutes {
       case createPost:
         return MaterialPageRoute<void>(
           builder: (_) => const CreatePostScreen(),
+          settings: settings,
+        );
+      case volunteerDashboard:
+        return MaterialPageRoute<void>(
+          builder: (_) => const RoleDashboardScreen(targetRole: UserRole.volunteer),
+          settings: settings,
+        );
+      case studentDashboard:
+        return MaterialPageRoute<void>(
+          builder: (_) => const RoleDashboardScreen(targetRole: UserRole.student),
+          settings: settings,
+        );
+      case ngoDashboard:
+        return MaterialPageRoute<void>(
+          builder: (_) => const RoleDashboardScreen(targetRole: UserRole.ngo),
+          settings: settings,
+        );
+      case adminDashboard:
+        return MaterialPageRoute<void>(
+          builder: (_) => const RoleDashboardScreen(targetRole: UserRole.admin),
           settings: settings,
         );
       default:

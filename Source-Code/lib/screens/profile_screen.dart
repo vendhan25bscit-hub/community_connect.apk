@@ -2,18 +2,36 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_constants.dart';
+import '../providers/auth_provider.dart';
 import '../providers/community_provider.dart';
+import '../routes/app_routes.dart';
 import '../widgets/responsive_body.dart';
 import '../widgets/stat_badge.dart';
 
-/// Displays the active member's profile, neighborhood, and impact metrics.
+/// Displays the active member's profile, impact metrics, and logout action.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
+
+  Future<void> _handleLogout(BuildContext context) async {
+    final auth = context.read<AuthProvider>();
+    final ok = await auth.logout();
+    if (!context.mounted) return;
+    if (ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(auth.successMessage ?? 'Signed out.')),
+      );
+      Navigator.pushReplacementNamed(context, AppRoutes.login);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<CommunityProvider>();
+    final auth = context.watch<AuthProvider>();
     final member = provider.member;
+    final displayName = (auth.userName != null && auth.userName!.isNotEmpty)
+        ? auth.userName!
+        : member.name;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -26,6 +44,13 @@ class ProfileScreen extends StatelessWidget {
             Text('My Impact', style: theme.textTheme.titleLarge),
           ],
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Log out',
+            onPressed: auth.isLoading ? null : () => _handleLogout(context),
+            icon: Icon(Icons.logout_rounded, color: colorScheme.primary),
+          ),
+        ],
       ),
       body: ResponsiveBody(
         child: ListView(
@@ -48,7 +73,7 @@ class ProfileScreen extends StatelessWidget {
                     backgroundColor: Colors.white,
                     foregroundColor: colorScheme.primary,
                     child: Text(
-                      member.name.characters.first.toUpperCase(),
+                      displayName.characters.first.toUpperCase(),
                       style: theme.textTheme.headlineSmall?.copyWith(
                         color: colorScheme.primary,
                       ),
@@ -60,12 +85,12 @@ class ProfileScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          member.name,
+                          displayName,
                           style: theme.textTheme.titleLarge?.copyWith(color: Colors.white),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          member.role,
+                          auth.userEmail ?? member.role,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: Colors.white.withValues(alpha: 0.92),
                             fontWeight: FontWeight.w600,
@@ -140,13 +165,24 @@ class ProfileScreen extends StatelessWidget {
                 contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
                 leading: CircleAvatar(
                   backgroundColor: colorScheme.primary.withValues(alpha: 0.12),
-                  child: Icon(Icons.verified_user_rounded, color: colorScheme.primary),
+                  child: Icon(auth.role.icon, color: colorScheme.primary),
                 ),
-                title: Text('Active Volunteer Badge', style: theme.textTheme.titleSmall),
+                title: Text('${auth.role.label} Role Active', style: theme.textTheme.titleSmall),
                 subtitle: Text(
                   '${provider.joinedEventsCount} upcoming event RSVP(s) in ${member.neighborhood}',
                 ),
+                trailing: TextButton(
+                  onPressed: () =>
+                      Navigator.pushReplacementNamed(context, auth.dashboardRoute),
+                  child: const Text('Dashboard'),
+                ),
               ),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: auth.isLoading ? null : () => _handleLogout(context),
+              icon: const Icon(Icons.logout_rounded),
+              label: const Text('Log Out'),
             ),
           ],
         ),

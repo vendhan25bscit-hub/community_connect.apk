@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/app_constants.dart';
+import '../models/user_role.dart';
 import '../providers/community_provider.dart';
 import '../routes/app_routes.dart';
 import '../widgets/category_chip_bar.dart';
 import '../widgets/post_card.dart';
 import '../widgets/responsive_body.dart';
+import '../widgets/role_guard.dart';
 
 /// Main neighborhood feed showing community updates, mutual aid, and search.
 class HomeFeedScreen extends StatelessWidget {
@@ -47,10 +49,13 @@ class HomeFeedScreen extends StatelessWidget {
           ],
         ),
         actions: [
-          IconButton(
-            tooltip: 'Create post',
-            onPressed: () => Navigator.pushNamed(context, AppRoutes.createPost),
-            icon: Icon(Icons.add_circle_rounded, color: colorScheme.primary),
+          RoleGuard(
+            permission: AppPermission.createPost,
+            child: IconButton(
+              tooltip: 'Create post',
+              onPressed: () => Navigator.pushNamed(context, AppRoutes.createPost),
+              icon: Icon(Icons.add_circle_rounded, color: colorScheme.primary),
+            ),
           ),
         ],
       ),
@@ -121,12 +126,15 @@ class HomeFeedScreen extends StatelessWidget {
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.pushNamed(context, AppRoutes.createPost),
-        backgroundColor: colorScheme.primary,
-        foregroundColor: colorScheme.onPrimary,
-        icon: const Icon(Icons.edit_rounded),
-        label: const Text('New Post'),
+      floatingActionButton: RoleGuard(
+        permission: AppPermission.createPost,
+        child: FloatingActionButton.extended(
+          onPressed: () => Navigator.pushNamed(context, AppRoutes.createPost),
+          backgroundColor: colorScheme.primary,
+          foregroundColor: colorScheme.onPrimary,
+          icon: const Icon(Icons.edit_rounded),
+          label: const Text('New Post'),
+        ),
       ),
     );
   }
