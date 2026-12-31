@@ -72,13 +72,39 @@ class CommunityProvider extends ChangeNotifier {
     ),
   ];
   String _selectedCategory = 'All';
+  String _selectedDateFilter = 'All Dates';
+  String _selectedSkillFilter = 'All Skills';
   String _searchQuery = '';
   bool _isLoaded = false;
 
   CommunityMember get member => _member;
   String get selectedCategory => _selectedCategory;
+  String get selectedDateFilter => _selectedDateFilter;
+  String get selectedSkillFilter => _selectedSkillFilter;
   String get searchQuery => _searchQuery;
   bool get isLoaded => _isLoaded;
+
+  static const List<String> dateFilterOptions = <String>[
+    'All Dates',
+    'This Weekend',
+    'This Week',
+    'Next Week',
+  ];
+
+  List<String> get skillFilterOptions {
+    final skills = <String>{};
+    for (final opp in _opportunities) {
+      skills.addAll(opp.requiredSkills);
+    }
+    final sorted = skills.toList()..sort();
+    return <String>['All Skills', ...sorted];
+  }
+
+  bool get hasActiveOpportunityFilters =>
+      _selectedCategory != 'All' ||
+      _selectedDateFilter != 'All Dates' ||
+      _selectedSkillFilter != 'All Skills' ||
+      _searchQuery.trim().isNotEmpty;
 
   List<CommunityPost> get filteredPosts {
     return _posts.where((post) {
@@ -99,14 +125,39 @@ class CommunityProvider extends ChangeNotifier {
     return _opportunities.where((opp) {
       final matchesCategory =
           _selectedCategory == 'All' || opp.category == _selectedCategory;
+      final matchesDate = _selectedDateFilter == 'All Dates' ||
+          opp.dateBucket == _selectedDateFilter;
+      final matchesSkill = _selectedSkillFilter == 'All Skills' ||
+          opp.requiredSkills.contains(_selectedSkillFilter);
       final query = _searchQuery.trim().toLowerCase();
       final matchesQuery = query.isEmpty ||
           opp.title.toLowerCase().contains(query) ||
           opp.description.toLowerCase().contains(query) ||
           opp.location.toLowerCase().contains(query) ||
-          opp.organization.toLowerCase().contains(query);
-      return matchesCategory && matchesQuery;
+          opp.organization.toLowerCase().contains(query) ||
+          opp.requiredSkills.any((s) => s.toLowerCase().contains(query));
+      return matchesCategory && matchesDate && matchesSkill && matchesQuery;
     }).toList();
+  }
+
+  void setDateFilter(String date) {
+    if (_selectedDateFilter == date) return;
+    _selectedDateFilter = date;
+    notifyListeners();
+  }
+
+  void setSkillFilter(String skill) {
+    if (_selectedSkillFilter == skill) return;
+    _selectedSkillFilter = skill;
+    notifyListeners();
+  }
+
+  void clearOpportunityFilters() {
+    _selectedCategory = 'All';
+    _selectedDateFilter = 'All Dates';
+    _selectedSkillFilter = 'All Skills';
+    _searchQuery = '';
+    notifyListeners();
   }
 
   void toggleSaveOpportunity(String id) {

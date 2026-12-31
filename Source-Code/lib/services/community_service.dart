@@ -130,10 +130,12 @@ class CommunityService {
         imageLabel: 'Lakefront Restoration',
         location: 'East Lakefront Park',
         date: 'Sat, Jan 3 • 7:30 AM',
+        dateBucket: 'This Weekend',
         description:
             'Help clear shoreline litter and sort recyclables with gloves and eco-sacks provided.',
         category: 'Cleanups',
         organization: 'Greenview Eco Circle',
+        requiredSkills: <String>['Teamwork', 'First Aid'],
       ),
       Opportunity(
         id: 'opp-2',
@@ -141,10 +143,12 @@ class CommunityService {
         imageLabel: 'Youth Learning Hub',
         location: 'Cedar Street Library',
         date: 'Sun, Jan 4 • 4:00 PM',
+        dateBucket: 'This Weekend',
         description:
             'Mentor middle-school students in reading comprehension and foundational math.',
         category: 'Education',
         organization: 'Cedar Youth Hub',
+        requiredSkills: <String>['Tutoring', 'Communication'],
       ),
       Opportunity(
         id: 'opp-3',
@@ -152,10 +156,12 @@ class CommunityService {
         imageLabel: 'Neighborhood Food Aid',
         location: 'Maple Community Hall',
         date: 'Wed, Jan 7 • 6:00 PM',
+        dateBucket: 'This Week',
         description:
             'Pack and deliver fresh produce boxes to senior residents across Block C.',
         category: 'Food Drive',
         organization: 'Volenta Mutual Aid',
+        requiredSkills: <String>['Logistics', 'Teamwork'],
       ),
       Opportunity(
         id: 'opp-4',
@@ -163,10 +169,12 @@ class CommunityService {
         imageLabel: 'Community Health Camp',
         location: 'Civic Health Annex',
         date: 'Sat, Jan 10 • 9:00 AM',
+        dateBucket: 'Next Week',
         description:
             'Assist nurses with check-in, hydration desks, and accessibility support for seniors.',
         category: 'Health',
         organization: 'Civic Health Network',
+        requiredSkills: <String>['First Aid', 'Communication'],
       ),
     ];
   }
