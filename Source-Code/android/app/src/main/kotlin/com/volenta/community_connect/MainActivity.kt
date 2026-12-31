@@ -1,4 +1,4 @@
-package com.example.rainwater_calculator
+package com.volenta.community_connect
 
 import io.flutter.embedding.android.FlutterActivity
 
