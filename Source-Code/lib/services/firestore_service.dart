@@ -29,15 +29,25 @@ class FirestoreService {
     return FirebaseFirestore.instance;
   }
 
+  Future<void> _runWrite(Future<void> Function(FirebaseFirestore db) action) async {
+    final db = _db;
+    if (db == null) return;
+    try {
+      await action(db);
+    } catch (_) {
+      // Prevent unhandled async exceptions when offline or before rules are configured.
+    }
+  }
+
   // --- Users CRUD ---
 
   Future<void> upsertUserProfile(String userId, CommunityMember member) async {
-    final db = _db;
-    if (db == null) return;
-    await db.collection(usersCollection).doc(userId).set(
-          member.toJson(),
-          SetOptions(merge: true),
-        );
+    await _runWrite(
+      (db) => db.collection(usersCollection).doc(userId).set(
+            member.toJson(),
+            SetOptions(merge: true),
+          ),
+    );
   }
 
   Future<List<ManagedUser>> fetchUsers() async {
@@ -62,30 +72,28 @@ class FirestoreService {
   }
 
   Future<void> updateUserStatus(String userId, bool isActive) async {
-    final db = _db;
-    if (db == null) return;
-    await db.collection(usersCollection).doc(userId).set(
-      <String, dynamic>{'isActive': isActive},
-      SetOptions(merge: true),
+    await _runWrite(
+      (db) => db.collection(usersCollection).doc(userId).set(
+            <String, dynamic>{'isActive': isActive},
+            SetOptions(merge: true),
+          ),
     );
   }
 
   Future<void> deleteUser(String userId) async {
-    final db = _db;
-    if (db == null) return;
-    await db.collection(usersCollection).doc(userId).delete();
+    await _runWrite((db) => db.collection(usersCollection).doc(userId).delete());
   }
 
   // --- NGOs CRUD ---
 
   Future<void> upsertNgo(ManagedNgo ngo) async {
-    final db = _db;
-    if (db == null) return;
-    await db.collection(ngosCollection).doc(ngo.id).set(<String, dynamic>{
-      'name': ngo.name,
-      'district': ngo.district,
-      'isVerified': ngo.isVerified,
-    });
+    await _runWrite(
+      (db) => db.collection(ngosCollection).doc(ngo.id).set(<String, dynamic>{
+            'name': ngo.name,
+            'district': ngo.district,
+            'isVerified': ngo.isVerified,
+          }),
+    );
   }
 
   Future<List<ManagedNgo>> fetchNgos() async {
@@ -104,29 +112,27 @@ class FirestoreService {
   }
 
   Future<void> updateNgoVerification(String ngoId, bool isVerified) async {
-    final db = _db;
-    if (db == null) return;
-    await db.collection(ngosCollection).doc(ngoId).set(
-      <String, dynamic>{'isVerified': isVerified},
-      SetOptions(merge: true),
+    await _runWrite(
+      (db) => db.collection(ngosCollection).doc(ngoId).set(
+            <String, dynamic>{'isVerified': isVerified},
+            SetOptions(merge: true),
+          ),
     );
   }
 
   Future<void> deleteNgo(String ngoId) async {
-    final db = _db;
-    if (db == null) return;
-    await db.collection(ngosCollection).doc(ngoId).delete();
+    await _runWrite((db) => db.collection(ngosCollection).doc(ngoId).delete());
   }
 
   // --- Opportunities CRUD ---
 
   Future<void> createOpportunity(Opportunity opportunity) async {
-    final db = _db;
-    if (db == null) return;
-    await db
-        .collection(opportunitiesCollection)
-        .doc(opportunity.id)
-        .set(_opportunityToMap(opportunity));
+    await _runWrite(
+      (db) => db
+          .collection(opportunitiesCollection)
+          .doc(opportunity.id)
+          .set(_opportunityToMap(opportunity)),
+    );
   }
 
   Future<List<Opportunity>> fetchOpportunities() async {
@@ -155,18 +161,18 @@ class FirestoreService {
   }
 
   Future<void> updateOpportunity(Opportunity opportunity) async {
-    final db = _db;
-    if (db == null) return;
-    await db
-        .collection(opportunitiesCollection)
-        .doc(opportunity.id)
-        .set(_opportunityToMap(opportunity), SetOptions(merge: true));
+    await _runWrite(
+      (db) => db
+          .collection(opportunitiesCollection)
+          .doc(opportunity.id)
+          .set(_opportunityToMap(opportunity), SetOptions(merge: true)),
+    );
   }
 
   Future<void> deleteOpportunity(String opportunityId) async {
-    final db = _db;
-    if (db == null) return;
-    await db.collection(opportunitiesCollection).doc(opportunityId).delete();
+    await _runWrite(
+      (db) => db.collection(opportunitiesCollection).doc(opportunityId).delete(),
+    );
   }
 
   Map<String, dynamic> _opportunityToMap(Opportunity opportunity) =>
@@ -187,20 +193,20 @@ class FirestoreService {
   // --- Applications CRUD ---
 
   Future<void> createApplication(VolunteerApplication application) async {
-    final db = _db;
-    if (db == null) return;
-    await db.collection(applicationsCollection).doc(application.id).set(
-      <String, dynamic>{
-        'opportunityId': application.opportunityId,
-        'opportunityTitle': application.opportunityTitle,
-        'organization': application.organization,
-        'date': application.date,
-        'location': application.location,
-        'status': application.status.name,
-        'appliedAtLabel': application.appliedAtLabel,
-        'applicantName': application.applicantName,
-        'applicantEmail': application.applicantEmail,
-      },
+    await _runWrite(
+      (db) => db.collection(applicationsCollection).doc(application.id).set(
+        <String, dynamic>{
+          'opportunityId': application.opportunityId,
+          'opportunityTitle': application.opportunityTitle,
+          'organization': application.organization,
+          'date': application.date,
+          'location': application.location,
+          'status': application.status.name,
+          'appliedAtLabel': application.appliedAtLabel,
+          'applicantName': application.applicantName,
+          'applicantEmail': application.applicantEmail,
+        },
+      ),
     );
   }
 
@@ -234,34 +240,34 @@ class FirestoreService {
     String applicationId,
     ApplicationStatus status,
   ) async {
-    final db = _db;
-    if (db == null) return;
-    await db.collection(applicationsCollection).doc(applicationId).set(
-      <String, dynamic>{'status': status.name},
-      SetOptions(merge: true),
+    await _runWrite(
+      (db) => db.collection(applicationsCollection).doc(applicationId).set(
+            <String, dynamic>{'status': status.name},
+            SetOptions(merge: true),
+          ),
     );
   }
 
   Future<void> deleteApplication(String applicationId) async {
-    final db = _db;
-    if (db == null) return;
-    await db.collection(applicationsCollection).doc(applicationId).delete();
+    await _runWrite(
+      (db) => db.collection(applicationsCollection).doc(applicationId).delete(),
+    );
   }
 
   // --- Notifications CRUD ---
 
   Future<void> createNotification(CommunityNotification notification) async {
-    final db = _db;
-    if (db == null) return;
-    await db.collection(notificationsCollection).doc(notification.id).set(
-      <String, dynamic>{
-        'title': notification.title,
-        'body': notification.body,
-        'timeAgo': notification.timeAgo,
-        'type': notification.type.name,
-        'opportunityId': notification.opportunityId,
-        'isRead': notification.isRead,
-      },
+    await _runWrite(
+      (db) => db.collection(notificationsCollection).doc(notification.id).set(
+        <String, dynamic>{
+          'title': notification.title,
+          'body': notification.body,
+          'timeAgo': notification.timeAgo,
+          'type': notification.type.name,
+          'opportunityId': notification.opportunityId,
+          'isRead': notification.isRead,
+        },
+      ),
     );
   }
 
@@ -289,18 +295,18 @@ class FirestoreService {
   }
 
   Future<void> markNotificationRead(String notificationId) async {
-    final db = _db;
-    if (db == null) return;
-    await db.collection(notificationsCollection).doc(notificationId).set(
-      <String, dynamic>{'isRead': true},
-      SetOptions(merge: true),
+    await _runWrite(
+      (db) => db.collection(notificationsCollection).doc(notificationId).set(
+            <String, dynamic>{'isRead': true},
+            SetOptions(merge: true),
+          ),
     );
   }
 
   Future<void> deleteNotification(String notificationId) async {
-    final db = _db;
-    if (db == null) return;
-    await db.collection(notificationsCollection).doc(notificationId).delete();
+    await _runWrite(
+      (db) => db.collection(notificationsCollection).doc(notificationId).delete(),
+    );
   }
 
   // --- Messages CRUD ---
@@ -309,17 +315,17 @@ class FirestoreService {
     required String threadId,
     required ChatMessage message,
   }) async {
-    final db = _db;
-    if (db == null) return;
-    await db.collection(messagesCollection).doc(message.id).set(
-      <String, dynamic>{
-        'threadId': threadId,
-        'senderName': message.senderName,
-        'senderRole': message.senderRole.name,
-        'text': message.text,
-        'timestampLabel': message.timestampLabel,
-        'isFromCurrentUser': message.isFromCurrentUser,
-      },
+    await _runWrite(
+      (db) => db.collection(messagesCollection).doc(message.id).set(
+        <String, dynamic>{
+          'threadId': threadId,
+          'senderName': message.senderName,
+          'senderRole': message.senderRole.name,
+          'text': message.text,
+          'timestampLabel': message.timestampLabel,
+          'isFromCurrentUser': message.isFromCurrentUser,
+        },
+      ),
     );
   }
 
@@ -349,8 +355,8 @@ class FirestoreService {
   }
 
   Future<void> deleteMessage(String messageId) async {
-    final db = _db;
-    if (db == null) return;
-    await db.collection(messagesCollection).doc(messageId).delete();
+    await _runWrite(
+      (db) => db.collection(messagesCollection).doc(messageId).delete(),
+    );
   }
 }

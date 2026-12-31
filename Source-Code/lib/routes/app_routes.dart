@@ -100,7 +100,10 @@ abstract final class AppRoutes {
           settings: settings,
         );
       default:
-        return null;
+        return MaterialPageRoute<void>(
+          builder: (_) => const VolentaShell(),
+          settings: settings,
+        );
     }
   }
 }
