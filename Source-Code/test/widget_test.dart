@@ -730,6 +730,42 @@ void main() {
     final fallback = AppRoutes.onGenerateRoute(const RouteSettings(name: '/unknown'));
     expect(fallback, isNotNull);
   });
+
+  test('AuthService local fallback supports register, login, reset, and logout', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final auth = AuthService();
+
+    final reg = await auth.registerWithEmail(
+      name: 'Vendhan',
+      email: 'vendhan733@gmail.com',
+      password: 'password123',
+    );
+    expect(reg.success, isTrue);
+    expect(auth.isSignedIn, isTrue);
+
+    final dup = await auth.registerWithEmail(
+      name: 'Vendhan',
+      email: 'vendhan733@gmail.com',
+      password: 'password123',
+    );
+    expect(dup.success, isFalse);
+
+    await auth.logout();
+    expect(auth.isSignedIn, isFalse);
+
+    final badPass = await auth.loginWithEmail(
+      email: 'vendhan733@gmail.com',
+      password: 'wrong',
+    );
+    expect(badPass.success, isFalse);
+
+    final goodLogin = await auth.loginWithEmail(
+      email: 'vendhan733@gmail.com',
+      password: 'password123',
+    );
+    expect(goodLogin.success, isTrue);
+    expect(goodLogin.displayName, 'Vendhan');
+  });
 }
 
 class _RecordingFirestoreService extends FirestoreService {

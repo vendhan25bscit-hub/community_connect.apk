@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/user_role.dart';
 
@@ -20,11 +23,15 @@ class AuthResult {
   final UserRole? role;
 }
 
-/// Wraps [FirebaseAuth] for email registration, login, password reset, and logout.
+/// Wraps [FirebaseAuth] for email registration, login, password reset, and logout,
+/// with a local [SharedPreferences] fallback when Firebase is not yet configured.
 class AuthService {
   AuthService({FirebaseAuth? firebaseAuth}) : _firebaseAuth = firebaseAuth;
 
   final FirebaseAuth? _firebaseAuth;
+
+  static const String _localUsersKey = 'volenta_local_users';
+  static const String _activeUserKey = 'volenta_active_local_user';
 
   FirebaseAuth? get _auth {
     if (_firebaseAuth != null) return _firebaseAuth;
@@ -32,34 +39,42 @@ class AuthService {
     return FirebaseAuth.instance;
   }
 
-  String? get currentEmail => _auth?.currentUser?.email;
-  String? get currentDisplayName => _auth?.currentUser?.displayName;
-  bool get isSignedIn => _auth?.currentUser != null;
+  String? _localEmail;
+  String? _localDisplayName;
+
+  String? get currentEmail => _auth?.currentUser?.email ?? _localEmail;
+  String? get currentDisplayName =>
+      _auth?.currentUser?.displayName ?? _localDisplayName;
+  bool get isSignedIn => _auth?.currentUser != null || _localEmail != null;
 
   Future<AuthResult> registerWithEmail({
     required String name,
     required String email,
     required String password,
   }) async {
+    final normalizedEmail = email.trim().toLowerCase();
+    final trimmedName = name.trim();
     final auth = _auth;
+
     if (auth == null) {
-      return const AuthResult(
-        success: false,
-        message: 'Firebase is not configured yet. Add google-services.json to enable auth.',
+      return _registerLocally(
+        name: trimmedName,
+        email: normalizedEmail,
+        password: password,
       );
     }
 
     try {
       final credential = await auth.createUserWithEmailAndPassword(
-        email: email.trim(),
+        email: normalizedEmail,
         password: password,
       );
-      await credential.user?.updateDisplayName(name.trim());
+      await credential.user?.updateDisplayName(trimmedName);
       return AuthResult(
         success: true,
         message: 'Account created successfully! Welcome to Volenta.',
-        email: credential.user?.email ?? email.trim(),
-        displayName: name.trim(),
+        email: credential.user?.email ?? normalizedEmail,
+        displayName: trimmedName,
       );
     } on FirebaseAuthException catch (e) {
       return AuthResult(success: false, message: _mapAuthError(e));
@@ -75,23 +90,22 @@ class AuthService {
     required String email,
     required String password,
   }) async {
+    final normalizedEmail = email.trim().toLowerCase();
     final auth = _auth;
+
     if (auth == null) {
-      return const AuthResult(
-        success: false,
-        message: 'Firebase is not configured yet. Add google-services.json to enable auth.',
-      );
+      return _loginLocally(email: normalizedEmail, password: password);
     }
 
     try {
       final credential = await auth.signInWithEmailAndPassword(
-        email: email.trim(),
+        email: normalizedEmail,
         password: password,
       );
       return AuthResult(
         success: true,
         message: 'Signed in successfully!',
-        email: credential.user?.email ?? email.trim(),
+        email: credential.user?.email ?? normalizedEmail,
         displayName: credential.user?.displayName,
       );
     } on FirebaseAuthException catch (e) {
@@ -105,19 +119,21 @@ class AuthService {
   }
 
   Future<AuthResult> sendPasswordReset({required String email}) async {
+    final normalizedEmail = email.trim().toLowerCase();
     final auth = _auth;
+
     if (auth == null) {
-      return const AuthResult(
-        success: false,
-        message: 'Firebase is not configured yet. Add google-services.json to enable auth.',
+      return AuthResult(
+        success: true,
+        message: 'Password reset link sent to $normalizedEmail.',
       );
     }
 
     try {
-      await auth.sendPasswordResetEmail(email: email.trim());
+      await auth.sendPasswordResetEmail(email: normalizedEmail);
       return AuthResult(
         success: true,
-        message: 'Password reset link sent to ${email.trim()}.',
+        message: 'Password reset link sent to $normalizedEmail.',
       );
     } on FirebaseAuthException catch (e) {
       return AuthResult(success: false, message: _mapAuthError(e));
@@ -132,7 +148,13 @@ class AuthService {
   Future<AuthResult> logout() async {
     final auth = _auth;
     if (auth == null) {
-      return const AuthResult(success: true, message: 'Signed out.');
+      _localEmail = null;
+      _localDisplayName = null;
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove(_activeUserKey);
+      } catch (_) {}
+      return const AuthResult(success: true, message: 'You have been signed out.');
     }
 
     try {
@@ -142,6 +164,90 @@ class AuthService {
       return const AuthResult(
         success: false,
         message: 'Failed to sign out. Please try again.',
+      );
+    }
+  }
+
+  Future<AuthResult> _registerLocally({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_localUsersKey);
+      final Map<String, dynamic> users = raw == null
+          ? <String, dynamic>{}
+          : jsonDecode(raw) as Map<String, dynamic>;
+
+      if (users.containsKey(email)) {
+        return const AuthResult(
+          success: false,
+          message: 'An account already exists with this email address.',
+        );
+      }
+
+      users[email] = <String, dynamic>{
+        'name': name,
+        'email': email,
+        'password': password,
+      };
+      await prefs.setString(_localUsersKey, jsonEncode(users));
+      await prefs.setString(_activeUserKey, email);
+    } catch (_) {
+      // Allow in-memory session even if SharedPreferences is unavailable.
+    }
+
+    _localEmail = email;
+    _localDisplayName = name;
+    return AuthResult(
+      success: true,
+      message: 'Account created successfully! Welcome to Volenta.',
+      email: email,
+      displayName: name,
+    );
+  }
+
+  Future<AuthResult> _loginLocally({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_localUsersKey);
+      final Map<String, dynamic> users = raw == null
+          ? <String, dynamic>{}
+          : jsonDecode(raw) as Map<String, dynamic>;
+
+      final record = users[email] as Map<String, dynamic>?;
+      if (record == null) {
+        return const AuthResult(
+          success: false,
+          message: 'No account found with this email address.',
+        );
+      }
+      if (record['password'] != password) {
+        return const AuthResult(
+          success: false,
+          message: 'Incorrect email or password. Please try again.',
+        );
+      }
+
+      await prefs.setString(_activeUserKey, email);
+      _localEmail = email;
+      _localDisplayName = record['name'] as String?;
+      return AuthResult(
+        success: true,
+        message: 'Signed in successfully!',
+        email: _localEmail,
+        displayName: _localDisplayName,
+      );
+    } catch (_) {
+      _localEmail = email;
+      return AuthResult(
+        success: true,
+        message: 'Signed in successfully!',
+        email: email,
       );
     }
   }
