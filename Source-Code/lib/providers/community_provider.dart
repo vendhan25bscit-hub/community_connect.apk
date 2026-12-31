@@ -2,38 +2,12 @@ import 'package:flutter/foundation.dart';
 
 import '../models/community_event.dart';
 import '../models/community_member.dart';
+import '../models/community_notification.dart';
 import '../models/community_post.dart';
 import '../models/opportunity.dart';
 import '../models/volunteer_application.dart';
 import '../services/community_service.dart';
 import '../services/matching_service.dart';
-
-/// Represents an in-app community notification item.
-class CommunityNotification {
-  const CommunityNotification({
-    required this.id,
-    required this.title,
-    required this.body,
-    required this.timeAgo,
-    this.isRead = false,
-  });
-
-  final String id;
-  final String title;
-  final String body;
-  final String timeAgo;
-  final bool isRead;
-
-  CommunityNotification copyWith({bool? isRead}) {
-    return CommunityNotification(
-      id: id,
-      title: title,
-      body: body,
-      timeAgo: timeAgo,
-      isRead: isRead ?? this.isRead,
-    );
-  }
-}
 
 /// State container for Volenta community feed, events, notifications, and member actions.
 class CommunityProvider extends ChangeNotifier {
@@ -88,18 +62,31 @@ class CommunityProvider extends ChangeNotifier {
       title: 'Lakefront Cleanup Reminder',
       body: 'East Lakefront Park cleanup starts Saturday at 7:30 AM. Bring a water bottle!',
       timeAgo: '15m ago',
+      type: NotificationType.reminder,
+      opportunityId: 'opp-1',
     ),
     const CommunityNotification(
       id: 'notif-2',
-      title: 'New Mutual Aid Request',
-      body: 'Priya Menon is looking for 4 volunteers for Sunday Community Pantry Restock.',
+      title: 'New Opportunity: Senior Wellness Camp',
+      body: 'Civic Health Network posted a new Health drive at Civic Health Annex.',
       timeAgo: '1h ago',
+      type: NotificationType.newOpportunity,
+      opportunityId: 'opp-4',
     ),
     const CommunityNotification(
       id: 'notif-3',
+      title: 'Community Update: Pantry Restock',
+      body: 'Priya Menon is looking for 4 volunteers for Sunday Community Pantry Restock.',
+      timeAgo: '3h ago',
+      type: NotificationType.update,
+      opportunityId: 'opp-3',
+    ),
+    const CommunityNotification(
+      id: 'notif-4',
       title: 'Welcome to Volenta',
       body: 'Your Greenview District volunteer profile is active and ready.',
       timeAgo: '1d ago',
+      type: NotificationType.update,
       isRead: true,
     ),
   ];
@@ -257,6 +244,12 @@ class CommunityProvider extends ChangeNotifier {
     }
 
     _member = _member.copyWith(eventsAttended: _member.eventsAttended + 1);
+    _addNotification(
+      title: 'Activity Reminder: ${opp.title}',
+      body: 'Scheduled for ${opp.date} at ${opp.location}.',
+      type: NotificationType.reminder,
+      opportunityId: opp.id,
+    );
     notifyListeners();
   }
 
@@ -309,6 +302,12 @@ class CommunityProvider extends ChangeNotifier {
           requiredSkills.isEmpty ? const <String>['Teamwork'] : requiredSkills,
     );
     _opportunities.insert(0, newOpp);
+    _addNotification(
+      title: 'New Opportunity: ${newOpp.title}',
+      body: '${newOpp.organization} needs volunteers at ${newOpp.location}.',
+      type: NotificationType.newOpportunity,
+      opportunityId: newOpp.id,
+    );
     notifyListeners();
   }
 
@@ -355,8 +354,34 @@ class CommunityProvider extends ChangeNotifier {
   void updateApplicationStatus(String applicationId, ApplicationStatus status) {
     final index = _applications.indexWhere((app) => app.id == applicationId);
     if (index == -1) return;
-    _applications[index] = _applications[index].copyWith(status: status);
+    final app = _applications[index];
+    _applications[index] = app.copyWith(status: status);
+    _addNotification(
+      title: 'Application ${status.label}: ${app.opportunityTitle}',
+      body: 'Your status for ${app.organization} is now ${status.label}.',
+      type: NotificationType.update,
+      opportunityId: app.opportunityId,
+    );
     notifyListeners();
+  }
+
+  void _addNotification({
+    required String title,
+    required String body,
+    required NotificationType type,
+    String? opportunityId,
+  }) {
+    _notifications.insert(
+      0,
+      CommunityNotification(
+        id: 'notif-${DateTime.now().microsecondsSinceEpoch}',
+        title: title,
+        body: body,
+        timeAgo: 'Just now',
+        type: type,
+        opportunityId: opportunityId,
+      ),
+    );
   }
 
   List<CommunityNotification> get notifications =>
