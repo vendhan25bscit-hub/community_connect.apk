@@ -8,6 +8,7 @@ import 'package:volenta_community_connect/screens/edit_profile_screen.dart';
 import 'package:volenta_community_connect/screens/login_screen.dart';
 import 'package:volenta_community_connect/screens/profile_screen.dart';
 import 'package:volenta_community_connect/screens/register_screen.dart';
+import 'package:volenta_community_connect/screens/volunteer_dashboard_screen.dart';
 import 'package:volenta_community_connect/services/auth_service.dart';
 
 class _FakeAuthService extends AuthService {
@@ -264,5 +265,28 @@ void main() {
       ).first,
     );
     expect(find.text('Logistics'), findsOneWidget);
+  });
+
+  testWidgets('VolunteerDashboard displays welcome, actions, stats, opportunities, and events',
+      (tester) async {
+    await tester.pumpWidget(
+      VolentaApp(
+        authService: _FakeAuthService(),
+        home: const VolunteerDashboardScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Volunteer Dashboard'), findsOneWidget);
+    expect(find.text('Welcome back, Aarav Sharma!'), findsOneWidget);
+    expect(find.text('Quick Actions'), findsOneWidget);
+    expect(find.text('Activity Statistics'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Recommended Opportunities'), 200);
+    expect(find.text('Recommended Opportunities'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Upcoming Events'), 200);
+    expect(find.text('Upcoming Events'), findsOneWidget);
+    expect(find.text('Lakefront Trail & Shore Cleanup'), findsOneWidget);
   });
 }

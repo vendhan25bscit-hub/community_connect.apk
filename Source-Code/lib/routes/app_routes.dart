@@ -9,6 +9,7 @@ import '../screens/onboarding_screen.dart';
 import '../screens/register_screen.dart';
 import '../screens/role_dashboards.dart';
 import '../screens/splash_screen.dart';
+import '../screens/volunteer_dashboard_screen.dart';
 
 /// Named route definitions for Volenta navigation, including role dashboards.
 abstract final class AppRoutes {
@@ -64,7 +65,7 @@ abstract final class AppRoutes {
         );
       case volunteerDashboard:
         return MaterialPageRoute<void>(
-          builder: (_) => const RoleDashboardScreen(targetRole: UserRole.volunteer),
+          builder: (_) => const VolunteerDashboardScreen(),
           settings: settings,
         );
       case studentDashboard:
