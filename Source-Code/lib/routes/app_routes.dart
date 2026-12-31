@@ -4,6 +4,7 @@ import '../app.dart';
 import '../models/user_role.dart';
 import '../screens/create_post_screen.dart';
 import '../screens/edit_profile_screen.dart';
+import '../screens/events_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/ngo_dashboard_screen.dart';
 import '../screens/onboarding_screen.dart';
@@ -21,6 +22,7 @@ abstract final class AppRoutes {
   static const String shell = '/home';
   static const String createPost = '/create-post';
   static const String editProfile = '/edit-profile';
+  static const String events = '/events';
 
   static const String volunteerDashboard = '/dashboard/volunteer';
   static const String studentDashboard = '/dashboard/student';
@@ -62,6 +64,11 @@ abstract final class AppRoutes {
       case editProfile:
         return MaterialPageRoute<void>(
           builder: (_) => const EditProfileScreen(),
+          settings: settings,
+        );
+      case events:
+        return MaterialPageRoute<void>(
+          builder: (_) => const EventsScreen(),
           settings: settings,
         );
       case volunteerDashboard:

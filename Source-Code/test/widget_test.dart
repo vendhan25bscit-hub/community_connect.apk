@@ -8,6 +8,7 @@ import 'package:volenta_community_connect/models/opportunity.dart';
 import 'package:volenta_community_connect/models/user_role.dart';
 import 'package:volenta_community_connect/services/matching_service.dart';
 import 'package:volenta_community_connect/screens/edit_profile_screen.dart';
+import 'package:volenta_community_connect/screens/events_screen.dart';
 import 'package:volenta_community_connect/screens/explore_opportunities_screen.dart';
 import 'package:volenta_community_connect/screens/login_screen.dart';
 import 'package:volenta_community_connect/screens/opportunity_detail_screen.dart';
@@ -568,5 +569,30 @@ void main() {
     await tester.tap(find.text('Mark all read'));
     await tester.pumpAndSettle();
     expect(find.text('Mark all read'), findsNothing);
+  });
+
+  testWidgets('EventsScreen displays Environmental Programs and Local Volunteering sections',
+      (tester) async {
+    await tester.pumpWidget(
+      VolentaApp(
+        authService: _FakeAuthService(),
+        home: const EventsScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Community Events'), findsOneWidget);
+    expect(find.text('Environmental Programs'), findsOneWidget);
+    expect(find.text('Lakefront Trail & Shore Cleanup'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Local Volunteering Events'), 200);
+    expect(find.text('Local Volunteering Events'), findsOneWidget);
+    expect(find.text('After-School Reading Mentors'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Environmental'), -200);
+    await tester.tap(find.text('Environmental'));
+    await tester.pumpAndSettle();
+    expect(find.text('Environmental Programs'), findsOneWidget);
+    expect(find.text('Local Volunteering Events'), findsNothing);
   });
 }

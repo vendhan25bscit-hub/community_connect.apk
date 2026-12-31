@@ -158,12 +158,7 @@ class VolunteerDashboardScreen extends StatelessWidget {
                 _QuickActionTile(
                   icon: Icons.event_rounded,
                   label: 'All Events',
-                  onTap: () => Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => const VolentaShell(initialTab: 2),
-                    ),
-                  ),
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.events),
                 ),
                 _QuickActionTile(
                   icon: Icons.person_rounded,
